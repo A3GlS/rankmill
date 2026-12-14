@@ -1,0 +1,57 @@
+"""Standalone report. All data stays in the output directory."""
+
+from html import escape
+
+
+def render(out, run, summary, rows, queries):
+    def row_html(row):
+        delta = row["selected"] - row["baseline"]
+        kind = "win" if delta > 0 else "loss" if delta < 0 else "tie"
+        query = escape(queries[row["id"]]["text"])
+        return f"""<tr class="{kind}"><td dir="auto">{query}</td><td>{row["baseline"]:.3f}</td><td>{row["selected"]:.3f}</td><td>{delta:+.3f}</td></tr>"""
+
+    count = summary["queries"]
+    low, high = summary["interval"]
+    ordered = sorted(rows, key=lambda r: r["selected"] - r["baseline"])
+    cards = "".join(
+        f"<article>{label}<b>{summary[key]['ndcg']:.4f}</b>Recall@10 &nbsp; {summary[key]['recall']:.4f}</article>"
+        for key, label in [("baseline", "BM25"), ("selected", "Selected recipe")]
+    )
+    settings = " · ".join(
+        f"{escape(name)} {value:g}" for name, value in run["best"].items()
+    )
+    trials = "".join(
+        f"<tr><td>{r['trial']} &nbsp; {'kept' if r['kept'] else ''}</td><td>{r['ndcg']:.5f}</td><td>{r['recall']:.5f}</td><td>{r['seconds']:.2f}s</td></tr>"
+        for r in run["trials"]
+    )
+    page = f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rankmill · Evaluation</title>
+<style>
+*{{box-sizing:border-box}}body{{max-width:1080px;margin:auto;padding:4vw;background:#f6f7fa;color:#172338;font:16px/1.55 system-ui}}
+header,section{{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}}
+header{{border-bottom:1px solid #c4ccd7;padding-bottom:20px}}h1{{letter-spacing:-.04em;font-size:clamp(28px,5vw,48px);margin-bottom:10px}}
+article{{background:white;flex:1 1 210px;border:1px solid #dde3ed;border-radius:14px;padding:20px}}article:last-child{{background:#142f54;color:white}}b{{display:block;font-size:38px;letter-spacing:-1px}}
+table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}}td,th{{padding:12px 6px;border-bottom:1px solid #d7dfea;text-align:right}}td:first-child,th:first-child{{text-align:left;overflow-wrap:anywhere}}
+.win td:last-child{{color:#00734a}}.loss td:last-child{{color:#b43319}}summary,select{{cursor:pointer}}summary{{font-weight:bold}}details{{padding:16px 0;border-block:1px solid #c4ccd7}}select,input{{font:inherit;max-width:100%;padding:8px;border:1px solid #cad2dc;border-radius:7px}}@media(max-width:550px){{td,th{{font-size:12px;padding:8px 3px}}}}
+</style>
+<header><strong>Rankmill</strong><span>{len(run["trials"])} trials · Seed {run["seed"]}</span></header>
+<h1>Held-out nDCG@10</h1>
+<section>{cards}<article>Mean change<b>{summary["delta"]:+.4f}</b>95% paired interval [{low:+.4f}, {high:+.4f}]</article></section>
+<p>{settings}</p>
+<details><summary>Training history</summary><table><thead><tr><th>Trial</th><th>nDCG@10</th><th>Recall@10</th><th>Scoring</th></tr></thead><tbody>{trials}</tbody></table></details>
+<h2>Query changes</h2>
+<section><select aria-label="Result filter"><option value="">All ({count})</option><option value="loss">Worse ({summary["losses"]})</option><option value="win">Better ({summary["wins"]})</option><option value="tie">Tied ({count - summary["wins"] - summary["losses"]})</option></select><input type="search" placeholder="Find a query" aria-label="Find a query"></section>
+<table><thead><tr><th>Query</th><th>BM25</th><th>Selected</th><th>Change</th></tr></thead><tbody id="queries">{"".join(map(row_html, ordered))}</tbody></table>
+<script>
+document.addEventListener("input",()=>{{
+ const filter=document.querySelector("select").value
+ const term=document.querySelector("input").value.toLowerCase()
+ for(const row of document.querySelectorAll("#queries tr")){{
+ row.hidden=Boolean(filter && row.className!==filter) || !row.cells[0].textContent.toLowerCase().includes(term)
+ }}
+}})
+</script></html>"""
+    save_path = out / "report.html"
+    save_path.write_text(page, encoding="utf-8")
+    print(save_path)

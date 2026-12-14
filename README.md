@@ -1,0 +1,89 @@
+# rankmill
+
+**Give it a document collection and examples of good search results. Let it find a better ranking formula on your CPU.**
+
+Rankmill starts with BM25, tries changes to five ranking parameters and keeps the highest training nDCG@10. Every fifth completed trial triggers a wider search on the next step. The winning recipe is a small JSON file you can load in your own application.
+
+## Run an experiment
+
+Python 3.10+ and NumPy. From the project directory:
+
+```sh
+python -m pip install .
+rankmill fetch
+rankmill tune scifact --trials 32 --seed 42
+rankmill test scifact
+rankmill search scifact "statistical inference"
+```
+
+Open **runs/default/report.html** to filter improvements and regressions. The first command after installation downloads [SciFact from BEIR](https://github.com/beir-cellar/beir). The remaining steps run locally. The report includes query text, so review it before sharing.
+
+## What happened on SciFact?
+
+5,183 documents. 809 queries for tuning. 300 separate queries for evaluation.
+
+| Held-out metric | BM25 | Selected | Change |
+| --- | ---: | ---: | ---: |
+| nDCG@10 | 0.6617 | 0.6675 | +0.0058 |
+| Recall@10 | 0.7909 | 0.7874 | −0.0035 |
+
+The winner doubled title weight and raised length normalization from 0.75 to 1. It improved 24 queries, hurt 22 and tied on 254. The 95% paired bootstrap interval for mean nDCG change was −0.0046 to +0.0169 across 2,000 resamples. The measured gain is uncertain. If missing relevant results costs more than ranking them lower, inspect the recall loss first.
+
+[Trial log](benchmarks/scifact.json) · [Selected recipe](benchmarks/recipe.json) · [Experiment guide](CONTRIBUTING.md)
+
+## Use your data
+
+Create a directory with these four files. IDs must be consistent. Use actual tabs between judgment fields.
+
+```text
+corpus.jsonl
+{"_id":"d1","title":"Refunds","text":"Returns within 30 days."}
+{"_id":"d2","title":"Shipping","text":"Delivery in two days."}
+
+queries.jsonl
+{"_id":"q1","text":"return window"}
+{"_id":"q2","text":"delivery time"}
+
+qrels/train.tsv
+query-id	corpus-id	score
+q1	d1	1
+
+qrels/test.tsv
+query-id	corpus-id	score
+q2	d2	1
+```
+
+Use distinct query IDs across splits. Each evaluated query needs a positive integer judgment. Change "return window" to "returns window" to see the effect of literal token matching. The tokenizer case-folds Unicode word sequences and uses unique query terms. There is no stemming. The in-memory index and cached per-query postings suit small to medium collections.
+
+```sh
+rankmill tune mydata --out runs/store --trials 16
+rankmill tune mydata --out runs/store --trials 64
+rankmill test mydata --out runs/store
+```
+
+The second invocation resumes to 64 total trials. Use a separate output directory per concurrent experiment or code change. Compare on test data after selecting your strategy. Re-run test after extending a run to refresh the report.
+
+## Apply the recipe to new documents
+
+```python
+import json
+from pathlib import Path
+from rankmill import Index, Recipe
+
+recipe = Recipe(**json.loads(Path("runs/default/recipe.json").read_text()))
+index = Index({
+    "manual": {"title": "Backups", "text": "Restore a snapshot."},
+    "faq": {"text": "Reset your password."},
+})
+print(index.search("restore backups", recipe, k=3))
+```
+
+## How it works
+
+[Ranking](rankmill/ranking.py) uses BM25 term saturation with title-weighted counts and unweighted document length. The rarity exponent changes the influence of rare words. Coverage rewards matching more of the known query terms. Ties follow corpus order. Queries without matches score zero. nDCG uses linear relevance gains. Recall counts the share of positively judged documents retrieved.
+
+[Search policy](rankmill/strategy.py) proposes a new parameter combination from previous scores. [Evaluation](rankmill/experiment.py) records each trial, checks the dataset and engine when resuming, and loads test judgments only during the test command.
+
+Inspired by [Andrej Karpathy’s autoresearch](https://github.com/karpathy/autoresearch). Rankmill searches a bounded parameter space. Contributors can replace the proposal policy in Python.
+
+MIT license for the code. Dataset terms apply separately. [SciFact](https://github.com/allenai/scifact) by Wadden et al. and [BEIR](https://arxiv.org/abs/2104.08663) by Thakur et al.
