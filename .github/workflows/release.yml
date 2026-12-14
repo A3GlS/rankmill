@@ -1,0 +1,28 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and verify
+        run: |
+          python -m pip wheel --no-deps . -w dist
+          python -m pip install dist/*.whl
+          python -m unittest discover -s tests -v
+          rankmill --help
+          git archive --prefix=rankmill/ -o dist/rankmill.zip HEAD
+      - name: Publish downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.whl dist/rankmill.zip \
+            --verify-tag --title "Rankmill $GITHUB_REF_NAME" \
+            --notes 'Download rankmill.zip and extract it. Run `python -m pip install .` inside the folder, then `rankmill fetch` and `rankmill overnight scifact --trials 64`. Open runs/night/report.html to inspect the winning scorer and query regressions.'

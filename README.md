@@ -4,6 +4,8 @@
 
 Rankmill generates Python scoring functions, runs each one on the training queries and keeps the leader. A separate evaluation shows where the selected scorer beats BM25 and where it loses.
 
+[Download Rankmill](https://github.com/Wareeday/rankmill/releases/latest) · [First issues](https://github.com/Wareeday/rankmill/issues?q=is%3Aopen+label%3A%22good+first+issue%22) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/Wareeday/rankmill/issues/new/choose)
+
 ## Run overnight
 
 From the extracted project folder with Python 3.10 or newer:
