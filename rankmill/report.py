@@ -49,13 +49,17 @@ table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:t
 <h2>Query changes</h2>
 <section><select aria-label="Result filter"><option value="">All ({count})</option><option value="loss">Worse ({summary["losses"]})</option><option value="win">Better ({summary["wins"]})</option><option value="tie">Tied ({count - summary["wins"] - summary["losses"]})</option></select><input type="search" placeholder="Find a query" aria-label="Find a query"></section>
 <table><thead><tr><th>Query</th><th>BM25</th><th>Selected</th><th>Change</th></tr></thead><tbody id="queries">{"".join(map(row_html, ordered))}</tbody></table>
+<p id="no-matches" role="status" hidden>No queries match the current filters.</p>
 <script>
 document.addEventListener("input",()=>{{
  const filter=document.querySelector("select").value
  const term=document.querySelector("input").value.toLowerCase()
+ let visible=0
  for(const row of document.querySelectorAll("#queries tr")){{
  row.hidden=Boolean(filter && row.className!==filter) || !row.cells[0].textContent.toLowerCase().includes(term)
+ if(!row.hidden) visible++
  }}
+ document.querySelector("#no-matches").hidden=visible>0 || !(filter || term)
 }})
 </script></html>"""
     save_path = out / "report.html"
