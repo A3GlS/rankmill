@@ -18,8 +18,14 @@ def render(out, run, summary, rows, queries):
         for key, label in [("baseline", "BM25"), ("selected", "Selected recipe")]
     )
     settings = " · ".join(
-        f"{escape(name)} {value:g}" for name, value in run["best"].items()
+        f"{escape(name)} {escape(str(value))}" for name, value in run["best"].items()
     )
+    if "source" in run:
+        settings += (
+            "<details><summary>Winning Python scorer</summary><pre style='overflow:auto'>"
+            + escape(run["source"])
+            + "</pre></details>"
+        )
     trials = "".join(
         f"<tr><td>{r['trial']} &nbsp; {'kept' if r['kept'] else ''}</td><td>{r['ndcg']:.5f}</td><td>{r['recall']:.5f}</td><td>{r['seconds']:.2f}s</td></tr>"
         for r in run["trials"]

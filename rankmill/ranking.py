@@ -55,14 +55,17 @@ class Index:
     def top(self, features, recipe, k=10):
         if features is None or k <= 0:
             return []
-        ids, body, title, idf, length, count = features
-        tf = body + recipe.title * title
-        norm = recipe.k1 * (1 - recipe.b + recipe.b * length)
-        contributions = idf**recipe.rarity * (recipe.k1 + 1) * tf / (tf + norm)
-        scores = np.bincount(ids, contributions, minlength=len(self.ids))
-        if recipe.coverage:
-            hits = np.bincount(ids, minlength=len(self.ids))
-            scores *= (hits / count) ** recipe.coverage
+        if callable(recipe):
+            scores = recipe(features, len(self.ids))
+        else:
+            ids, body, title, idf, length, count = features
+            tf = body + recipe.title * title
+            norm = recipe.k1 * (1 - recipe.b + recipe.b * length)
+            contributions = idf**recipe.rarity * (recipe.k1 + 1) * tf / (tf + norm)
+            scores = np.bincount(ids, contributions, minlength=len(self.ids))
+            if recipe.coverage:
+                hits = np.bincount(ids, minlength=len(self.ids))
+                scores *= (hits / count) ** recipe.coverage
         # Include all ties at the cutoff, then resolve by corpus order.
         cutoff = np.partition(scores, -k)[-k] if len(scores) > k else 0
         candidates = np.flatnonzero((scores >= cutoff) & (scores > 0))

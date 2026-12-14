@@ -20,11 +20,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install .
       - run: rankmill fetch
-      - run: rankmill tune scifact --trials "$TRIALS"
+      - run: rankmill overnight scifact --trials "$TRIALS"
         env:
           TRIALS: ${{ inputs.trials }}
-      - run: rankmill test scifact
       - uses: actions/upload-artifact@v4
         with:
           name: scifact-results
-          path: runs/default/
+          path: runs/night/

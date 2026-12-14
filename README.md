@@ -2,9 +2,46 @@
 
 **Give it a document collection and examples of good search results. Let it find a better ranking formula on your CPU.**
 
-Rankmill starts with BM25, tries changes to five ranking parameters and keeps the highest training nDCG@10. Every fifth completed trial triggers a wider search on the next step. The winning recipe is a small JSON file you can load in your own application.
+Rankmill generates Python scoring functions, runs each one on the training queries and keeps the leader. A separate evaluation shows where the selected scorer beats BM25 and where it loses.
 
-## Run an experiment
+## Run overnight
+
+From the extracted project folder with Python 3.10 or newer:
+
+```sh
+python -m pip install .
+rankmill fetch
+rankmill overnight scifact --hours 8
+```
+
+For a quick run, use `rankmill overnight scifact --trials 64 --out runs/quick`. The timer starts after indexing and is checked between trials. The current trial and final evaluation can finish after the deadline. Search also stops when it exhausts the formula space. Keep the machine awake. The commands run in the foreground.
+
+Open **runs/night/report.html** to inspect the winning code, score history and individual query regressions. The report includes query text. **history.json** records every candidate and score. **test.json** contains held-out measurements. **night.sqlite** checkpoints each completed trial. Repeating the command resumes with another time budget and the same cumulative trial cap. Use a fresh folder to change seed, engine or training data.
+
+```sh
+rankmill search scifact "statistical inference" --out runs/night
+```
+
+To reuse the winner, copy **runs/night/best.py** beside your script.
+
+```python
+from best import score
+from rankmill import Index
+
+docs = {"manual": {"title": "Backups", "text": "Restore a snapshot."},
+        "faq": {"text": "Reset your password."}}
+print(Index(docs).search("restore backups", score))
+```
+
+[The formula generator](rankmill/formulas.py) combines four term-frequency transforms, three rarity functions and three pooling rules with numerical parameters. It mutates the training leader and periodically samples a fresh combination. The compiler uses a fixed set of operations. Search writes new scorers in the run directory and leaves the installed source intact.
+
+### SciFact, 64 trials, seed 42
+
+Trial 37 used fourfold title weight, length normalization 0.5 and a combination of sum and Euclidean norm. Across 300 held-out queries nDCG@10 changed from 0.6617 to 0.6682. Recall@10 moved from 0.7909 to 0.7897. There were 27 gains, 31 losses and 242 ties. The 95% paired bootstrap interval for the nDCG difference spans zero (−0.0075 to +0.0210). Treat the gain as uncertain.
+
+[Winning scorer](benchmarks/best.py) · [All 64 trials](benchmarks/history.json)
+
+## Parameter-only experiment
 
 Python 3.10+ and NumPy. From the project directory:
 

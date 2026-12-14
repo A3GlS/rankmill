@@ -64,3 +64,39 @@ class ExperimentTests(unittest.TestCase):
         test.write_text(self.header + "1\t1\t1\n")
         compare(self.root, self.run)
         self.assertIn("&lt;script&gt;blue", (self.run / "report.html").read_text())
+
+    def test_overnight_resume_and_export(self):
+        from runpy import run_path
+
+        from rankmill.night import overnight
+
+        (self.root / "qrels/test.tsv").write_text(self.header + "1\t1\t1\n")
+        overnight(self.root, self.run, 1e-12, None, 42)
+        history = self.run / "history.json"
+        self.assertEqual(len(json.loads(history.read_text())["trials"]), 1)
+        overnight(self.root, self.run, 1, 12, 42)
+        run = json.loads(history.read_text())
+        self.assertEqual(len(run["trials"]), 12)
+        self.assertEqual(run["best"], run["trials"][0]["recipe"])
+        scorer = run_path(str(self.run / "best.py"))["score"]
+        self.assertEqual(Index({"a": {"text": "red"}}).search("red", scorer), ["a"])
+        with self.assertRaisesRegex(ValueError, "seed"):
+            overnight(self.root, self.run, 1, 13, 43)
+
+    def test_generated_formulas(self):
+        from itertools import product
+
+        from rankmill.formulas import BASE, FREQUENCY, POOL, WEIGHT, compile_score
+
+        index = Index(
+            {"a": {"title": "hello", "text": "world"}, "b": {"text": "world"}}
+        )
+        self.assertEqual(
+            index.search("hello world"),
+            index.search("hello world", compile_score(BASE)),
+        )
+        for ops in product(FREQUENCY, WEIGHT, POOL):
+            scorer = compile_score(BASE[:5] + ops)
+            self.assertEqual(index.search("hello world", scorer), ["a", "b"])
+        with self.assertRaises(ValueError):
+            compile_score(BASE[:-1] + ("invalid",))

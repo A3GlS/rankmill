@@ -6,6 +6,8 @@ from pathlib import Path
 from statistics import fmean
 from time import monotonic
 
+import numpy as np
+
 from .data import fingerprint, judgments, read_rows
 from .ranking import Index, Recipe
 from .strategy import propose
@@ -48,6 +50,8 @@ def tune(folder, out, trials, seed):
     if trials < 1:
         raise ValueError("trials must be positive")
     out.mkdir(exist_ok=True, parents=True)
+    if (out / "night.sqlite").exists():
+        raise ValueError("use a separate output directory for tune")
     state = out / "run.json"
     meta = {"dataset": fingerprint(folder), "seed": seed, "engine": engine_id()}
     run = json.loads(state.read_text()) if state.exists() else {**meta, "trials": []}
@@ -96,9 +100,11 @@ def load_run(folder, out):
 
 
 def compare(folder, out):
-    import numpy as np
-
     run = load_run(folder, out)
+    compare_run(folder, out, run, Recipe(**run["best"]))
+
+
+def compare_run(folder, out, run, selected):
     docs = read_rows(folder / "corpus.jsonl")
     queries = read_rows(folder / "queries.jsonl")
     train = judgments(folder / "qrels/train.tsv", docs, queries)
@@ -108,7 +114,7 @@ def compare(folder, out):
     index = Index(docs)
     features = {q: index.prepare(queries[q]["text"]) for q in test}
     base = evaluate(index, features, test, Recipe())
-    best = evaluate(index, features, test, Recipe(**run["best"]))
+    best = evaluate(index, features, test, selected)
     delta = np.array([best[q][0] - base[q][0] for q in test])
     rng = np.random.default_rng(run["seed"])
     bootstrap = [rng.choice(delta, size=len(delta)).mean() for _ in range(2000)]
@@ -131,7 +137,13 @@ def compare(folder, out):
 
 
 def search(folder, out, query):
-    recipe = Recipe(**json.loads((out / "recipe.json").read_text()))
+    if (out / "history.json").exists():
+        from .formulas import CHOICES, compile_score
+
+        best = json.loads((out / "history.json").read_text())["best"]
+        recipe = compile_score(tuple(best[field] for field in CHOICES))
+    else:
+        recipe = Recipe(**json.loads((out / "recipe.json").read_text()))
     docs = read_rows(folder / "corpus.jsonl")
     index = Index(docs)
     for key in index.top(index.prepare(query), recipe):

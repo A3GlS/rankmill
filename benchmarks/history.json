@@ -1,0 +1,1106 @@
+{
+  "dataset": "23ae28838c47b06c5b5cf33ace289b5a0a8811bae415284c34d564fa2190ac52",
+  "seed": 42,
+  "engine": "8dc33bf3be9146f76bd850cffd3427090ae084bae68114f1bac95b45de94cb81",
+  "trials": [
+    {
+      "trial": 1,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6703627804630925,
+      "recall": 0.7929336629583849,
+      "seconds": 0.1057,
+      "kept": true
+    },
+    {
+      "trial": 2,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0.25,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6651916195278124,
+      "recall": 0.788504326328801,
+      "seconds": 0.1362,
+      "kept": false
+    },
+    {
+      "trial": 3,
+      "recipe": {
+        "k1": 0.3,
+        "b": 1,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6515545040896508,
+      "recall": 0.7817058096415327,
+      "seconds": 0.0894,
+      "kept": false
+    },
+    {
+      "trial": 4,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 0.5,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "soft",
+        "pool": "sum"
+      },
+      "ndcg": 0.6213990784831829,
+      "recall": 0.7387927482488669,
+      "seconds": 0.1001,
+      "kept": false
+    },
+    {
+      "trial": 5,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 0.75,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6622320000332198,
+      "recall": 0.7828388957560776,
+      "seconds": 0.1087,
+      "kept": false
+    },
+    {
+      "trial": 6,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1.5,
+        "coverage": 0,
+        "frequency": "presence",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6246514803729464,
+      "recall": 0.7629171817058097,
+      "seconds": 0.1119,
+      "kept": false
+    },
+    {
+      "trial": 7,
+      "recipe": {
+        "k1": 1.2,
+        "b": 1,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0.25,
+        "frequency": "root",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6569008901939463,
+      "recall": 0.784177997527812,
+      "seconds": 0.2072,
+      "kept": false
+    },
+    {
+      "trial": 8,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "presence",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6213040019618941,
+      "recall": 0.7449938195302843,
+      "seconds": 0.081,
+      "kept": false
+    },
+    {
+      "trial": 9,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 8,
+        "rarity": 1,
+        "coverage": 0.25,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6659453273889657,
+      "recall": 0.784899052327977,
+      "seconds": 0.1208,
+      "kept": false
+    },
+    {
+      "trial": 10,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6754859136810304,
+      "recall": 0.7947878038730943,
+      "seconds": 0.09,
+      "kept": true
+    },
+    {
+      "trial": 11,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0.25,
+        "frequency": "presence",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6123044156739905,
+      "recall": 0.7322208487845077,
+      "seconds": 0.0973,
+      "kept": false
+    },
+    {
+      "trial": 12,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 2,
+        "coverage": 2,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6526245563272312,
+      "recall": 0.7797486608982284,
+      "seconds": 0.1151,
+      "kept": false
+    },
+    {
+      "trial": 13,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6777783968275285,
+      "recall": 0.8052946023897817,
+      "seconds": 0.1203,
+      "kept": true
+    },
+    {
+      "trial": 14,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 0.75,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6745068544069471,
+      "recall": 0.7944787803873095,
+      "seconds": 0.1363,
+      "kept": false
+    },
+    {
+      "trial": 15,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "presence",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6362704949908515,
+      "recall": 0.7641532756489494,
+      "seconds": 0.0975,
+      "kept": false
+    },
+    {
+      "trial": 16,
+      "recipe": {
+        "k1": 0.9,
+        "b": 1,
+        "title": 8,
+        "rarity": 0.75,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6206983264364287,
+      "recall": 0.7428718582612279,
+      "seconds": 0.1604,
+      "kept": false
+    },
+    {
+      "trial": 17,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.25,
+        "title": 2,
+        "rarity": 2,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6583009846634218,
+      "recall": 0.784693036670787,
+      "seconds": 0.1095,
+      "kept": false
+    },
+    {
+      "trial": 18,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6790189726368828,
+      "recall": 0.7982900700453235,
+      "seconds": 0.1103,
+      "kept": true
+    },
+    {
+      "trial": 19,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0.25,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6746263028508469,
+      "recall": 0.8003502266172229,
+      "seconds": 0.1294,
+      "kept": false
+    },
+    {
+      "trial": 20,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0.5,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6672904878751508,
+      "recall": 0.7907704985578904,
+      "seconds": 0.1474,
+      "kept": false
+    },
+    {
+      "trial": 21,
+      "recipe": {
+        "k1": 0.6,
+        "b": 0.25,
+        "title": 16,
+        "rarity": 0.5,
+        "coverage": 0.25,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6564956502052588,
+      "recall": 0.7740832303255047,
+      "seconds": 0.1397,
+      "kept": false
+    },
+    {
+      "trial": 22,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 8,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6512211701636905,
+      "recall": 0.7751133086114546,
+      "seconds": 0.1009,
+      "kept": false
+    },
+    {
+      "trial": 23,
+      "recipe": {
+        "k1": 2.0,
+        "b": 0.25,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6704207232794746,
+      "recall": 0.8011742892459827,
+      "seconds": 0.1238,
+      "kept": false
+    },
+    {
+      "trial": 24,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 2,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6220451411871716,
+      "recall": 0.7457560774618872,
+      "seconds": 0.1604,
+      "kept": false
+    },
+    {
+      "trial": 25,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6522793284886755,
+      "recall": 0.7713020189534405,
+      "seconds": 0.1424,
+      "kept": false
+    },
+    {
+      "trial": 26,
+      "recipe": {
+        "k1": 0.9,
+        "b": 1,
+        "title": 1,
+        "rarity": 0.75,
+        "coverage": 0.25,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6690352418212645,
+      "recall": 0.7946847960444994,
+      "seconds": 0.1543,
+      "kept": false
+    },
+    {
+      "trial": 27,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6720008509385332,
+      "recall": 0.7898434281005356,
+      "seconds": 0.1229,
+      "kept": false
+    },
+    {
+      "trial": 28,
+      "recipe": {
+        "k1": 0.3,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6639317260219586,
+      "recall": 0.7906674907292954,
+      "seconds": 0.1287,
+      "kept": false
+    },
+    {
+      "trial": 29,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1.25,
+        "coverage": 0,
+        "frequency": "presence",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6418119882539114,
+      "recall": 0.769715698393078,
+      "seconds": 0.1103,
+      "kept": false
+    },
+    {
+      "trial": 30,
+      "recipe": {
+        "k1": 0.6,
+        "b": 0.75,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6749125839903974,
+      "recall": 0.8005562422744128,
+      "seconds": 0.12,
+      "kept": false
+    },
+    {
+      "trial": 31,
+      "recipe": {
+        "k1": 2.0,
+        "b": 1,
+        "title": 8,
+        "rarity": 0.75,
+        "coverage": 0.5,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6518378800166925,
+      "recall": 0.7703749484960857,
+      "seconds": 0.129,
+      "kept": false
+    },
+    {
+      "trial": 32,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 2,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6234860471360737,
+      "recall": 0.7439019365471776,
+      "seconds": 0.1339,
+      "kept": false
+    },
+    {
+      "trial": 33,
+      "recipe": {
+        "k1": 2.5,
+        "b": 0.5,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6685771196855154,
+      "recall": 0.7974660074165636,
+      "seconds": 0.1152,
+      "kept": false
+    },
+    {
+      "trial": 34,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 2,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6561368332185085,
+      "recall": 0.7804697156983931,
+      "seconds": 0.1108,
+      "kept": false
+    },
+    {
+      "trial": 35,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6725397874466739,
+      "recall": 0.7862381540997117,
+      "seconds": 0.0899,
+      "kept": false
+    },
+    {
+      "trial": 36,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.25,
+        "title": 16,
+        "rarity": 2,
+        "coverage": 2,
+        "frequency": "log",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6477240891682604,
+      "recall": 0.7716110424392254,
+      "seconds": 0.1377,
+      "kept": false
+    },
+    {
+      "trial": 37,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.681008942639044,
+      "recall": 0.8026163988463124,
+      "seconds": 0.1199,
+      "kept": true
+    },
+    {
+      "trial": 38,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6562377360170795,
+      "recall": 0.7862381540997117,
+      "seconds": 0.0897,
+      "kept": false
+    },
+    {
+      "trial": 39,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6327178824478539,
+      "recall": 0.7507004532344459,
+      "seconds": 0.1408,
+      "kept": false
+    },
+    {
+      "trial": 40,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 8,
+        "rarity": 1,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6506517962657918,
+      "recall": 0.7674907292954264,
+      "seconds": 0.1782,
+      "kept": false
+    },
+    {
+      "trial": 41,
+      "recipe": {
+        "k1": 2.5,
+        "b": 0.25,
+        "title": 2,
+        "rarity": 1.25,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6650243847316455,
+      "recall": 0.7856201071281418,
+      "seconds": 0.2141,
+      "kept": false
+    },
+    {
+      "trial": 42,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "sum"
+      },
+      "ndcg": 0.6738072232311147,
+      "recall": 0.7907704985578904,
+      "seconds": 0.0859,
+      "kept": false
+    },
+    {
+      "trial": 43,
+      "recipe": {
+        "k1": 1.6,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6556626486621961,
+      "recall": 0.7764524103831891,
+      "seconds": 0.1415,
+      "kept": false
+    },
+    {
+      "trial": 44,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1.25,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6775454830154541,
+      "recall": 0.7968479604449938,
+      "seconds": 0.1328,
+      "kept": false
+    },
+    {
+      "trial": 45,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 1,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6523351530329221,
+      "recall": 0.7677997527812114,
+      "seconds": 0.1538,
+      "kept": false
+    },
+    {
+      "trial": 46,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0,
+        "title": 1,
+        "rarity": 1.5,
+        "coverage": 0.5,
+        "frequency": "root",
+        "weight": "idf",
+        "pool": "l2"
+      },
+      "ndcg": 0.6218879578643225,
+      "recall": 0.7743922538112896,
+      "seconds": 0.1398,
+      "kept": false
+    },
+    {
+      "trial": 47,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 1,
+        "rarity": 0.75,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6653746334056998,
+      "recall": 0.7894313967861557,
+      "seconds": 0.1253,
+      "kept": false
+    },
+    {
+      "trial": 48,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0.25,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6728355265284442,
+      "recall": 0.7920065925010301,
+      "seconds": 0.1501,
+      "kept": false
+    },
+    {
+      "trial": 49,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 1,
+        "frequency": "root",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6576814312165801,
+      "recall": 0.7835599505562423,
+      "seconds": 0.1571,
+      "kept": false
+    },
+    {
+      "trial": 50,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 2,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6797878722744484,
+      "recall": 0.8019983518747426,
+      "seconds": 0.1104,
+      "kept": false
+    },
+    {
+      "trial": 51,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0,
+        "title": 1,
+        "rarity": 0.5,
+        "coverage": 0,
+        "frequency": "root",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.5904979975604737,
+      "recall": 0.7139884631231974,
+      "seconds": 0.1274,
+      "kept": false
+    },
+    {
+      "trial": 52,
+      "recipe": {
+        "k1": 0.9,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.679511855982633,
+      "recall": 0.800453234445818,
+      "seconds": 0.1091,
+      "kept": false
+    },
+    {
+      "trial": 53,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 16,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "soft",
+        "pool": "l2"
+      },
+      "ndcg": 0.6321733926380062,
+      "recall": 0.7615574783683561,
+      "seconds": 0.1066,
+      "kept": false
+    },
+    {
+      "trial": 54,
+      "recipe": {
+        "k1": 1.6,
+        "b": 0.5,
+        "title": 2,
+        "rarity": 0.5,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.65628682461771,
+      "recall": 0.7819118252987227,
+      "seconds": 0.1592,
+      "kept": false
+    },
+    {
+      "trial": 55,
+      "recipe": {
+        "k1": 2.0,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 0.5,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.651656073179425,
+      "recall": 0.7781005356407087,
+      "seconds": 0.1289,
+      "kept": false
+    },
+    {
+      "trial": 56,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 2,
+        "coverage": 0,
+        "frequency": "presence",
+        "weight": "soft",
+        "pool": "l2"
+      },
+      "ndcg": 0.6400838411807961,
+      "recall": 0.7716728471363823,
+      "seconds": 0.0793,
+      "kept": false
+    },
+    {
+      "trial": 57,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 1,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6746003055489206,
+      "recall": 0.8030284301606921,
+      "seconds": 0.1202,
+      "kept": false
+    },
+    {
+      "trial": 58,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.25,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6673520615261762,
+      "recall": 0.7860321384425216,
+      "seconds": 0.1186,
+      "kept": false
+    },
+    {
+      "trial": 59,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.672103611225103,
+      "recall": 0.7913885455294603,
+      "seconds": 0.1213,
+      "kept": false
+    },
+    {
+      "trial": 60,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 16,
+        "rarity": 1.25,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6680752674315625,
+      "recall": 0.7891223733003708,
+      "seconds": 0.1278,
+      "kept": false
+    },
+    {
+      "trial": 61,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.75,
+        "title": 1,
+        "rarity": 1.5,
+        "coverage": 2,
+        "frequency": "presence",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.594476115413792,
+      "recall": 0.7101771734651833,
+      "seconds": 0.1327,
+      "kept": false
+    },
+    {
+      "trial": 62,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0,
+        "frequency": "log",
+        "weight": "boost",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6479417021569281,
+      "recall": 0.7816028018129378,
+      "seconds": 0.1135,
+      "kept": false
+    },
+    {
+      "trial": 63,
+      "recipe": {
+        "k1": 1.2,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 2,
+        "coverage": 0,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6577306713855308,
+      "recall": 0.7776885043263287,
+      "seconds": 0.119,
+      "kept": false
+    },
+    {
+      "trial": 64,
+      "recipe": {
+        "k1": 1.6,
+        "b": 0.5,
+        "title": 4,
+        "rarity": 1,
+        "coverage": 0.5,
+        "frequency": "saturate",
+        "weight": "idf",
+        "pool": "hybrid"
+      },
+      "ndcg": 0.6684684013014688,
+      "recall": 0.79221260815822,
+      "seconds": 0.1492,
+      "kept": false
+    }
+  ],
+  "best": {
+    "k1": 1.2,
+    "b": 0.5,
+    "title": 4,
+    "rarity": 1,
+    "coverage": 0,
+    "frequency": "saturate",
+    "weight": "idf",
+    "pool": "hybrid"
+  },
+  "source": "\"\"\"Rankmill scorer. Pass score as the second argument to Index.search.\"\"\"\nimport numpy as np\n\n\ndef score(features, size):\n    ids, body, title, idf, length, count = features\n    tf = body + 4 * title\n    norm = (1 - 0.5) + 0.5 * length\n    k1 = 1.2\n    frequency = (k1 + 1) * tf / (tf + k1 * norm)\n    value = (idf) ** 1 * frequency\n    scores = np.bincount(ids, value, minlength=size) + np.sqrt(np.bincount(ids, value ** 2, minlength=size))\n    return scores\n"
+}

@@ -12,6 +12,18 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     fetch = commands.add_parser("fetch", help="download SciFact from BEIR")
     fetch.add_argument("data", type=Path, nargs="?", default=Path("scifact"))
+    night = commands.add_parser(
+        "overnight", help="evolve scoring functions, export the winner and test it"
+    )
+    night.add_argument("data", type=Path)
+    night.add_argument("--out", type=Path, default=Path("runs/night"))
+    night.add_argument(
+        "--hours", type=float, default=8, help="search time per invocation"
+    )
+    night.add_argument(
+        "--trials", type=int, help="cap total trials, including previous runs"
+    )
+    night.add_argument("--seed", type=int, default=42)
     for command, help_text in [
         ("tune", "optimize training nDCG@10"),
         ("test", "compare on held-out queries"),
@@ -29,6 +41,10 @@ def main():
     try:
         if args.command == "fetch":
             download(args.data)
+        elif args.command == "overnight":
+            from .night import overnight
+
+            overnight(args.data, args.out, args.hours, args.trials, args.seed)
         elif args.command == "tune":
             tune(args.data, args.out, args.trials, args.seed)
         elif args.command == "test":
