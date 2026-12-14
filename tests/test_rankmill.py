@@ -15,6 +15,16 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(index.search("blue"), [])
         self.assertEqual(index.search("red", k=0), [])
 
+    def test_ties_keep_insertion_order_at_the_cutoff(self):
+        from rankmill.formulas import BASE, compile_score
+
+        ids = ["h", "k", "a", "c", "j", "b", "g", "f", "l", "e", "d", "i"]
+        index = Index({key: {"text": "lake"} for key in ids})
+        for name, args in [("default", ()), ("compiled", (compile_score(BASE),))]:
+            with self.subTest(scorer=name):
+                self.assertEqual(index.search("lake", *args), ids[:10])
+                self.assertEqual(index.search("lake", *args, k=3), ids[:3])
+
     def test_metrics(self):
         score, recall = metrics(["wrong", "a"], {"a": 1})
         self.assertAlmostEqual(score, 0.6309297536)
