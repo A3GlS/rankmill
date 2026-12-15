@@ -1,4 +1,5 @@
 import argparse
+from importlib import metadata
 from pathlib import Path
 
 from .data import download
@@ -8,6 +9,13 @@ from .experiment import compare, search, tune
 def main():
     parser = argparse.ArgumentParser(
         description="Tune a lexical ranker on local relevance judgments."
+    )
+    try:
+        version = metadata.version("rankmill")
+    except metadata.PackageNotFoundError:
+        version = "unknown"
+    parser.add_argument(
+        "--version", action="version", version=f"rankmill {version}",
     )
     commands = parser.add_subparsers(dest="command", required=True)
     fetch = commands.add_parser("fetch", help="download SciFact from BEIR")
