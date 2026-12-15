@@ -6,6 +6,19 @@ Rankmill generates Python scoring functions, runs each one on the training queri
 
 [Download Rankmill](https://github.com/Wareeday/rankmill/releases/latest) · [First issues](https://github.com/Wareeday/rankmill/issues?q=is%3Aopen+label%3A%22good+first+issue%22) · [Contribute](CONTRIBUTING.md) · [Report a bug](https://github.com/Wareeday/rankmill/issues/new/choose)
 
+## Make your first contribution
+
+Try the [six-document example](examples/tiny-offline/) from the main branch with Python 3.10 or newer.
+
+    python -m pip install -e .
+    python -m rankmill overnight examples/tiny-offline --trials 4 --seed 42 --out runs/tiny-offline
+
+Open **runs/tiny-offline/report.html** to inspect the results. The example uses fictional data and runs on a CPU.
+
+[Good first issues](https://github.com/Wareeday/rankmill/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Documentation](https://github.com/Wareeday/rankmill/issues?q=is%3Aissue+is%3Aopen+label%3Adocumentation) · [Help wanted](https://github.com/Wareeday/rankmill/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22)
+
+Check the issue for an existing PR, share your approach in a comment, then fork the repo and submit a focused change. Include the issue number and how you verified it. [See the experiment guidelines](CONTRIBUTING.md) for ranking changes.
+
 ## Run overnight
 
 From the extracted project folder with Python 3.10 or newer:
