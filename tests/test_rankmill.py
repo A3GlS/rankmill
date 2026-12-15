@@ -1,4 +1,5 @@
 import json
+from math import log2
 import tempfile
 import unittest
 from pathlib import Path
@@ -31,6 +32,22 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(recall, 1)
         self.assertEqual(metrics([], {"a": 1}), (0, 0))
         self.assertEqual(metrics(["a", "b"], {"a": 2, "b": 1}), (1, 1))
+
+    def test_metrics_use_graded_relevance_at_rank_ten(self):
+        labels = {"low": 1, "high": 3}
+        fillers = [f"unjudged-{i}" for i in range(9)]
+        ideal_dcg = 3 + 1 / log2(3)  # high at rank 1, low at rank 2
+
+        for rank, dcg, expected_recall in [
+            (11, 1, 0.5),
+            (10, 1 + 3 / log2(11), 1.0),
+        ]:
+            with self.subTest(high_grade_rank=rank):
+                ranked = ["low", *fillers]
+                ranked.insert(rank - 1, "high")
+                ndcg, recall = metrics(ranked, labels)
+                self.assertAlmostEqual(ndcg, dcg / ideal_dcg, places=12)
+                self.assertEqual(recall, expected_recall)
 
 
 class ExperimentTests(unittest.TestCase):
