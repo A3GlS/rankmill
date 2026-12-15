@@ -35,6 +35,10 @@ def main():
         if command == "tune":
             p.add_argument("--trials", type=int, default=32)
             p.add_argument("--seed", type=int, default=42)
+            p.add_argument(
+                "--min-baseline-recall", action="store_true",
+                help="only select recipes with training recall at least BM25's",
+            )
         if command == "search":
             p.add_argument("query")
     args = parser.parse_args()
@@ -46,9 +50,17 @@ def main():
 
             overnight(args.data, args.out, args.hours, args.trials, args.seed)
         elif args.command == "tune":
-            tune(args.data, args.out, args.trials, args.seed)
+            if args.min_baseline_recall:
+                from .recall_tune import tune_recall
+
+                tune_recall(args.data, args.out, args.trials, args.seed)
+            else:
+                tune(args.data, args.out, args.trials, args.seed)
         elif args.command == "test":
-            compare(args.data, args.out)
+            from .recall_tune import compare_recall_if_used
+
+            if not compare_recall_if_used(args.data, args.out):
+                compare(args.data, args.out)
         else:
             search(args.data, args.out, args.query)
     except (OSError, ValueError, KeyError) as error:
