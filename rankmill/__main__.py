@@ -24,6 +24,10 @@ def main():
         "--trials", type=int, help="cap total trials, including previous runs"
     )
     night.add_argument("--seed", type=int, default=42)
+    night.add_argument(
+        "--low-memory", action="store_true",
+        help="bound the training-query feature cache; can slow down each trial",
+    )
     for command, help_text in [
         ("tune", "optimize training nDCG@10"),
         ("test", "compare on held-out queries"),
@@ -48,7 +52,10 @@ def main():
         elif args.command == "overnight":
             from .night import overnight
 
-            overnight(args.data, args.out, args.hours, args.trials, args.seed)
+            overnight(
+                args.data, args.out, args.hours, args.trials, args.seed,
+                low_memory=args.low_memory,
+            )
         elif args.command == "tune":
             if args.min_baseline_recall:
                 from .recall_tune import tune_recall
