@@ -1,9 +1,31 @@
 import argparse
 from importlib import metadata
+import json
 from pathlib import Path
 
-from .data import download
+from .data import download, read_rows
 from .experiment import compare, search, tune
+from .ranking import Index, Recipe
+
+
+def _search_jsonl(folder: Path, out: Path, query: str) -> None:
+    if (out / "history.json").exists():
+        from .formulas import CHOICES, compile_score
+
+        best = json.loads((out / "history.json").read_text(encoding="utf-8"))["best"]
+        recipe = compile_score(tuple(best[field] for field in CHOICES))
+    else:
+        recipe = Recipe(**json.loads((out / "recipe.json").read_text(encoding="utf-8")))
+    docs = read_rows(folder / "corpus.jsonl")
+    index = Index(docs)
+    for rank, key in enumerate(index.top(index.prepare(query), recipe), 1):
+        doc = docs[key]
+        record = {
+            "rank": rank,
+            "id": key,
+            "title": doc.get("title") or doc["text"][:120],
+        }
+        print(json.dumps(record, ensure_ascii=False))
 
 
 def main():
@@ -53,6 +75,11 @@ def main():
             )
         if command == "search":
             p.add_argument("query")
+            p.add_argument(
+                "--jsonl",
+                action="store_true",
+                help="emit one JSON object per result with rank, id, and title",
+            )
     args = parser.parse_args()
     try:
         if args.command == "fetch":
@@ -77,7 +104,10 @@ def main():
             if not compare_recall_if_used(args.data, args.out):
                 compare(args.data, args.out)
         else:
-            search(args.data, args.out, args.query)
+            if args.jsonl:
+                _search_jsonl(args.data, args.out, args.query)
+            else:
+                search(args.data, args.out, args.query)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
 
