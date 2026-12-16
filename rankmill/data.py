@@ -33,7 +33,16 @@ def read_rows(path):
     rows = {}
     with path.open(encoding="utf-8-sig") as stream:
         for line, raw in enumerate(stream, 1):
-            row = json.loads(raw)
+            try:
+                row = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{line} invalid JSON: {exc.msg}") from None
+            if not isinstance(row, dict):
+                raise ValueError(f"{path}:{line} expected JSON object")
+            missing = [field for field in ("_id", "text") if field not in row]
+            if missing:
+                fields = ", ".join(missing)
+                raise ValueError(f"{path}:{line} missing required field(s): {fields}")
             key = str(row["_id"])
             if (
                 key in rows
