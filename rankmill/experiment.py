@@ -115,12 +115,12 @@ def load_run(folder, out):
     return run
 
 
-def compare(folder, out):
+def compare(folder, out, *, redact_queries=False):
     run = load_run(folder, out)
-    compare_run(folder, out, run, Recipe(**run["best"]))
+    compare_run(folder, out, run, Recipe(**run["best"]), redact_queries=redact_queries)
 
 
-def compare_run(folder, out, run, selected):
+def compare_run(folder, out, run, selected, *, redact_queries=False):
     docs = read_rows(folder / "corpus.jsonl")
     queries = read_rows(folder / "queries.jsonl")
     train = judgments(folder / "qrels/train.tsv", docs, queries)
@@ -158,7 +158,7 @@ def compare_run(folder, out, run, selected):
     )
     from .report import render
 
-    render(out, run, summary, rows, queries)
+    render(out, run, summary, rows, queries, redact_queries=redact_queries)
 
 
 

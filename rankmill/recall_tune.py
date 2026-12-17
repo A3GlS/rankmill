@@ -69,10 +69,10 @@ def tune_recall(folder, out, trials, seed):
     save(out / "recipe.json", run["best"])
 
 
-def compare_recall_if_used(folder, out):
+def compare_recall_if_used(folder, out, *, redact_queries=False):
     state = out / "run.json"
     if not state.exists() or json.loads(state.read_text()).get("selection") != SELECTION:
         return False
     run = load_checkpoint(folder, state)
-    compare_run(folder, out, run, Recipe(**run["best"]))
+    compare_run(folder, out, run, Recipe(**run["best"]), redact_queries=redact_queries)
     return True

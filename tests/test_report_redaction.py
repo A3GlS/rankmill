@@ -4,7 +4,10 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
+import rankmill.__main__ as cli_main
+import rankmill.report as report_module
 from rankmill.report import render
 
 
@@ -118,3 +121,66 @@ class ReportRedactionTests(unittest.TestCase):
             self.assertNotIn(secret_text, night_html)
             self.assertNotIn(secret_id, night_html)
             self.assertIn("Query #1", night_html)
+
+    def test_redact_queries_never_writes_unredacted_report(self):
+        secret_text = "PRIVATE_QUERY_TEXT_NEVER_ON_DISK"
+        secret_id = "PRIVATE_QID_NEVER_ON_DISK"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "data"
+            (data / "qrels").mkdir(parents=True)
+            (data / "corpus.jsonl").write_text(
+                json.dumps({"_id": "d1", "title": "Alpha", "text": "alpha beta"})
+                + "\n"
+                + json.dumps({"_id": "d2", "title": "Gamma", "text": "gamma delta"})
+                + "\n",
+                encoding="utf-8",
+            )
+            (data / "queries.jsonl").write_text(
+                json.dumps({"_id": "q_train", "text": "alpha"})
+                + "\n"
+                + json.dumps({"_id": secret_id, "text": f"alpha {secret_text}"})
+                + "\n",
+                encoding="utf-8",
+            )
+            (data / "qrels/train.tsv").write_text("query-id\tcorpus-id\tscore\nq_train\td1\t1\n", encoding="utf-8")
+            (data / "qrels/test.tsv").write_text(f"query-id\tcorpus-id\tscore\n{secret_id}\td1\t1\n", encoding="utf-8")
+
+            tune_out = root / "tune-run"
+            with patch.object(sys, "argv", ["rankmill", "tune", str(data), "--trials", "1", "--seed", "42", "--out", str(tune_out)]):
+                cli_main.main()
+
+            recall_out = root / "recall-run"
+            with patch.object(sys, "argv", ["rankmill", "tune", str(data), "--trials", "1", "--seed", "42", "--min-baseline-recall", "--out", str(recall_out)]):
+                cli_main.main()
+
+            real_render = report_module.render
+            for label, argv, out_dir in [
+                ("test", ["rankmill", "test", str(data), "--out", str(tune_out), "--redact-queries"], tune_out),
+                ("recall-test", ["rankmill", "test", str(data), "--out", str(recall_out), "--redact-queries"], recall_out),
+                ("overnight", ["rankmill", "overnight", str(data), "--trials", "1", "--seed", "42", "--out", str(root / "night-run"), "--redact-queries"], root / "night-run"),
+            ]:
+                with self.subTest(path=label):
+                    render_calls = 0
+                    snapshots = []
+
+                    def guarded_render(out, *args, **kwargs):
+                        nonlocal render_calls
+                        render_calls += 1
+                        if render_calls > 1:
+                            raise RuntimeError("second render forced to fail")
+                        real_render(out, *args, **kwargs)
+                        snapshots.append((out / "report.html").read_text(encoding="utf-8"))
+
+                    with patch.object(report_module, "render", side_effect=guarded_render):
+                        with patch.object(sys, "argv", argv):
+                            cli_main.main()
+
+                    self.assertEqual(render_calls, 1)
+                    self.assertEqual(len(snapshots), 1)
+                    self.assertNotIn(secret_text, snapshots[0])
+                    self.assertNotIn(secret_id, snapshots[0])
+                    self.assertIn("Query #1", snapshots[0])
+                    final_html = (out_dir / "report.html").read_text(encoding="utf-8")
+                    self.assertNotIn(secret_text, final_html)
+                    self.assertNotIn(secret_id, final_html)

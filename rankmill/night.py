@@ -141,7 +141,7 @@ def evolve(folder, db, run, hours, limit, *, low_memory=False):
     return leader
 
 
-def overnight(folder, out, hours, limit, seed, *, low_memory=False):
+def overnight(folder, out, hours, limit, seed, *, low_memory=False, redact_queries=False):
     if (
         not math.isfinite(hours)
         or hours <= 0
@@ -167,6 +167,12 @@ def overnight(folder, out, hours, limit, seed, *, low_memory=False):
             print(
                 f"Selected trial {leader['trial']} of {len(run['trials'])}: {out / 'best.py'}"
             )
-            compare_run(folder, out, run, compile_score(genome(leader)))
+            compare_run(
+                folder,
+                out,
+                run,
+                compile_score(genome(leader)),
+                redact_queries=redact_queries,
+            )
     except sqlite3.Error as error:
         raise ValueError(f"cannot access checkpoint in {out}: {error}") from error
