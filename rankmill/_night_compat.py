@@ -1,0 +1,10 @@
+"""Exact overnight checkpoint IDs, kept outside the files hashed by checkpoint.
+
+Only bridge revisions with identical overnight scoring, search and trial data.
+Any further engine edit disables the bridge until compatibility is rechecked.
+"""
+
+# 0b2d67a (default only) and fc67919 (default and bounded cache).
+LEGACY_DEFAULT_ENGINE = "8dc33bf3be9146f76bd850cffd3427090ae084bae68114f1bac95b45de94cb81"
+BOUNDED_CACHE_ENGINE = "95bac0fe9bd7124f60d43f05820fbd3e7771300ff6941d53dfe6ce16bf8baf68"
+TUNE_FALLBACK_ENGINE = "1340b9bc443dca69331b4f5608bb7e85fe0b417f8aa9bbf465b8d98477e5c79b"

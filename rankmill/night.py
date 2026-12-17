@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import inspect
 import math
 import sqlite3
 from contextlib import closing
@@ -10,18 +9,15 @@ from pathlib import Path
 from statistics import fmean
 from time import monotonic
 
+from ._night_compat import (
+    BOUNDED_CACHE_ENGINE,
+    LEGACY_DEFAULT_ENGINE,
+    TUNE_FALLBACK_ENGINE,
+)
 from .data import fingerprint, judgments, read_rows
 from .experiment import compare_run, engine_id, evaluate, save
 from .formulas import CHOICES, compile_score, propose, remaining, source
 from .ranking import Index
-
-
-# Exact upstream checkpoint format on 0b2d67a. Default search and trial
-# serialization are unchanged by the opt-in cache. Remove this bridge if
-# default overnight search semantics or its checkpoint format changes.
-LEGACY_DEFAULT_ENGINE = "8dc33bf3be9146f76bd850cffd3427090ae084bae68114f1bac95b45de94cb81"
-LEGACY_DEFAULT_COMPANIONS = "312286882b1dff6436931db047e80ea880f25126413140ab001bc18f7dfe964b"
-LEGACY_DEFAULT_EVOLVE = "57018e3aff837f1ef80189ee1ec06b9d4836dccc766ca6dbac1ea6e22af88b7b"
 
 
 class BoundedQueryFeatures:
@@ -47,14 +43,9 @@ class BoundedQueryFeatures:
 
 
 def checkpoint(db, folder, seed, *, low_memory=False):
-    engine = engine_id().encode()
-    digest = hashlib.sha256(engine)
-    companion_digest = hashlib.sha256(engine)
+    digest = hashlib.sha256(engine_id().encode())
     for name in ("night.py", "formulas.py", "data.py"):
-        body = Path(__file__).with_name(name).read_bytes()
-        digest.update(body)
-        if name != "night.py":
-            companion_digest.update(body)
+        digest.update(Path(__file__).with_name(name).read_bytes())
     meta = dict(dataset=fingerprint(folder), seed=seed, engine=digest.hexdigest())
     if low_memory:
         meta["feature_cache"] = "bounded-v1"
@@ -67,14 +58,12 @@ def checkpoint(db, folder, seed, *, low_memory=False):
     existing = db.execute("SELECT metadata FROM settings").fetchone()
     if existing:
         saved = json.loads(existing[0])
-        legacy_default = (
-            not low_memory
-            and companion_digest.hexdigest() == LEGACY_DEFAULT_COMPANIONS
-            and saved == {**meta, "engine": LEGACY_DEFAULT_ENGINE}
-            and hashlib.sha256(inspect.getsource(evolve).rstrip().encode()).hexdigest()
-            == LEGACY_DEFAULT_EVOLVE
+        # Overnight proposes formulas, not the recipes changed by tune's fallback.
+        compatible = meta["engine"] == TUNE_FALLBACK_ENGINE and (
+            saved == {**meta, "engine": BOUNDED_CACHE_ENGINE}
+            or (not low_memory and saved == {**meta, "engine": LEGACY_DEFAULT_ENGINE})
         )
-        if saved != meta and not legacy_default:
+        if saved != meta and not compatible:
             raise ValueError(
                 "dataset, engine or seed changed, or feature cache mode differs; "
                 "use a fresh output directory"

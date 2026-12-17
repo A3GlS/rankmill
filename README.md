@@ -12,6 +12,7 @@ Try the [six-document example](examples/tiny-offline/) from the main branch with
 
     python -m pip install -e .
     python -m rankmill overnight examples/tiny-offline --trials 4 --seed 42 --out runs/tiny-offline
+    python -m rankmill search examples/tiny-offline "bicycle" --out runs/tiny-offline --jsonl
 
 Open **runs/tiny-offline/report.html** to inspect the results. The example uses fictional data and runs on a CPU.
 

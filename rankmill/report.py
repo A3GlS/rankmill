@@ -39,7 +39,7 @@ header,section{{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-betwe
 header{{border-bottom:1px solid #c4ccd7;padding-bottom:20px}}h1{{letter-spacing:-.04em;font-size:clamp(28px,5vw,48px);margin-bottom:10px}}
 article{{background:white;flex:1 1 210px;border:1px solid #dde3ed;border-radius:14px;padding:20px}}article:last-child{{background:#142f54;color:white}}b{{display:block;font-size:38px;letter-spacing:-1px}}
 table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}}td,th{{padding:12px 6px;border-bottom:1px solid #d7dfea;text-align:right}}td:first-child,th:first-child{{text-align:left;overflow-wrap:anywhere}}
-.win td:last-child{{color:#00734a}}.loss td:last-child{{color:#b43319}}summary,select{{cursor:pointer}}summary{{font-weight:bold}}details{{padding:16px 0;border-block:1px solid #c4ccd7}}select,input{{font:inherit;max-width:100%;padding:8px;border:1px solid #cad2dc;border-radius:7px}}@media(max-width:550px){{td,th{{font-size:12px;padding:8px 3px}}}}
+.win td:last-child{{color:#00734a}}.loss td:last-child{{color:#b43319}}summary,select,button{{cursor:pointer}}summary{{font-weight:bold}}details{{padding:16px 0;border-block:1px solid #c4ccd7}}select,input,button{{font:inherit;max-width:100%;padding:8px;border:1px solid #cad2dc;border-radius:7px}}button{{background:white;color:inherit}}button:focus-visible{{outline:2px solid #142f54;outline-offset:2px}}@media(max-width:550px){{td,th{{font-size:12px;padding:8px 3px}}}}
 </style>
 <header><strong>Rankmill</strong><span>{len(run["trials"])} trials · Seed {run["seed"]}</span></header>
 <h1>Held-out nDCG@10</h1>
@@ -47,19 +47,32 @@ table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:t
 <p>{settings}</p>
 <details><summary>Training history</summary><table><thead><tr><th>Trial</th><th>nDCG@10</th><th>Recall@10</th><th>Scoring</th></tr></thead><tbody>{trials}</tbody></table></details>
 <h2>Query changes</h2>
-<section><select aria-label="Result filter"><option value="">All ({count})</option><option value="loss">Worse ({summary["losses"]})</option><option value="win">Better ({summary["wins"]})</option><option value="tie">Tied ({count - summary["wins"] - summary["losses"]})</option></select><input type="search" placeholder="Find a query" aria-label="Find a query"></section>
+<section>
+ <select id="result-filter" aria-label="Result filter"><option value="">All ({count})</option><option value="loss">Worse ({summary["losses"]})</option><option value="win">Better ({summary["wins"]})</option><option value="tie">Tied ({count - summary["wins"] - summary["losses"]})</option></select>
+ <input id="query-search" type="search" placeholder="Find a query" aria-label="Find a query">
+ <button id="reset-filters" type="button">Reset filters</button>
+</section>
 <table><thead><tr><th>Query</th><th>BM25</th><th>Selected</th><th>Change</th></tr></thead><tbody id="queries">{"".join(map(row_html, ordered))}</tbody></table>
 <p id="no-matches" role="status" hidden>No queries match the current filters.</p>
 <script>
-document.addEventListener("input",()=>{{
- const filter=document.querySelector("select").value
- const term=document.querySelector("input").value.toLowerCase()
+const resultFilter=document.querySelector("#result-filter")
+const querySearch=document.querySelector("#query-search")
+function applyFilters(){{
+ const filter=resultFilter.value
+ const term=querySearch.value.toLowerCase()
  let visible=0
  for(const row of document.querySelectorAll("#queries tr")){{
  row.hidden=Boolean(filter && row.className!==filter) || !row.cells[0].textContent.toLowerCase().includes(term)
  if(!row.hidden) visible++
  }}
  document.querySelector("#no-matches").hidden=visible>0 || !(filter || term)
+}}
+resultFilter.addEventListener("change", applyFilters)
+querySearch.addEventListener("input", applyFilters)
+document.querySelector("#reset-filters").addEventListener("click",()=>{{
+ resultFilter.value=""
+ querySearch.value=""
+ applyFilters()
 }})
 </script></html>"""
     save_path = out / "report.html"

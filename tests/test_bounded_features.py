@@ -53,6 +53,33 @@ class BoundedQueryFeatureTests(unittest.TestCase):
                 db.rollback()
             self.assertEqual(db.execute("SELECT metadata FROM settings").fetchone(), (raw,))
 
+    def test_pre_fallback_checkpoints_require_matching_engine_and_mode(self):
+        # Actual overnight ID at fc67919, before the tune fallback.
+        engine = "95bac0fe9bd7124f60d43f05820fbd3e7771300ff6941d53dfe6ce16bf8baf68"
+        for low in (False, True):
+            with self.subTest(low_memory=low), patch(
+                "rankmill.night.fingerprint", return_value="fixture-dataset"
+            ):
+                db = sqlite3.connect(":memory:")
+                self.addCleanup(db.close)
+                saved = dict(dataset="fixture-dataset", seed=42, engine=engine)
+                if low:
+                    saved["feature_cache"] = "bounded-v1"
+                raw = json.dumps(saved)
+                db.execute("CREATE TABLE settings (metadata TEXT)")
+                db.execute("INSERT INTO settings VALUES (?)", (raw,))
+                db.commit()
+                run = checkpoint(db, Path("."), 42, low_memory=low)
+                self.assertEqual(run, {**saved, "trials": []})
+                with self.assertRaisesRegex(ValueError, "fresh output directory"):
+                    checkpoint(db, Path("."), 42, low_memory=not low)
+                db.rollback()
+                with patch("rankmill.night.engine_id", return_value="changed"):
+                    with self.assertRaisesRegex(ValueError, "fresh output directory"):
+                        checkpoint(db, Path("."), 42, low_memory=low)
+                db.rollback()
+                self.assertEqual(db.execute("SELECT metadata FROM settings").fetchone(), (raw,))
+
 
 def score(features, n):
     from rankmill.formulas import CHOICES, compile_score
