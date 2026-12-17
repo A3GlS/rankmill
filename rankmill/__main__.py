@@ -30,7 +30,15 @@ def _format_query(query: str, max_len: int = 120) -> str:
             parts.append(ch)
     text = "".join(parts)
     if len(text) > max_len:
-        text = text[: max_len - 3] + "..."
+        budget = max(0, max_len - 3)
+        kept = []
+        length = 0
+        for part in parts:
+            if length + len(part) > budget:
+                break
+            kept.append(part)
+            length += len(part)
+        text = "".join(kept) + "..."
     return f'"{text}"'
 
 
