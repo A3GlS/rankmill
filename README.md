@@ -69,7 +69,7 @@ rankmill test scifact
 rankmill search scifact "statistical inference"
 ```
 
-Open **runs/default/report.html** to filter improvements and regressions. The first command after installation downloads [SciFact from BEIR](https://github.com/beir-cellar/beir). The remaining steps run locally. The report includes query text, so review it before sharing. Pass `--redact-queries` to `rankmill test` or `rankmill overnight` to replace query text and IDs with opaque row numbers (`Query #1`, `Query #2`, ...) in **report.html** while keeping filters and scores usable. Note that `--redact-queries` covers **report.html** only; **test.json** still records query IDs and **queries.jsonl** remains unchanged.
+Open **runs/default/report.html** to filter improvements and regressions. The first command after installation downloads [SciFact from BEIR](https://github.com/beir-cellar/beir). The remaining steps run locally. The report includes query text, so review it before sharing. Pass `--redact-queries` to `rankmill test` or `rankmill overnight` to replace query text and IDs with opaque row numbers (`Query #1`, `Query #2`, ...) in **report.html** while keeping filters and scores usable. The redacted HTML also omits scorer settings and source code. Note that `--redact-queries` covers **report.html** only; **test.json** still records query IDs and **queries.jsonl** remains unchanged.
 
 ## What happened on SciFact?
 
