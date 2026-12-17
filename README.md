@@ -34,6 +34,19 @@ For a quick run, use `rankmill overnight scifact --trials 64 --out runs/quick`. 
 
 Open **runs/night/report.html** to inspect the winning code, score history and individual query regressions. The report includes query text. **history.json** records every candidate and score. **test.json** contains held-out measurements. **night.sqlite** checkpoints each completed trial. Repeating the command resumes with another time budget and the same cumulative trial cap. Use a fresh folder to change seed, engine or training data.
 
+### Resume an interrupted run
+
+Because `night.sqlite` checkpoints each completed trial, re-running `overnight` against the same `--out` directory picks up where the previous run stopped:
+
+```sh
+python -m rankmill overnight examples/tiny-offline --trials 4 --seed 42 --out runs/tiny-offline
+python -m rankmill overnight examples/tiny-offline --trials 6 --seed 42 --out runs/tiny-offline
+```
+
+- **Why the second command adds two trials:** `--trials` sets a *cumulative* cap across previous and current runs in that output directory. After 4 trials are stored in `night.sqlite`, raising `--trials` to `6` keeps trials 1–4 unchanged and evaluates only trials 5 and 6, then refreshes `history.json`, `best.py`, `test.json`, and `report.html`.
+- **How the time budget resets:** `--hours` applies per invocation (starting after indexing), so resuming gives the next run a fresh time budget while keeping the existing trial history.
+- **When to choose a fresh output directory:** pass a new `--out` directory whenever you change the training dataset, `--seed`, `--low-memory` cache mode, or engine/formula code, or when switching between `tune` (`run.json`) and `overnight` (`night.sqlite`). Resuming with mismatched checkpoint settings fails with an error instead of mixing incompatible trials.
+
 ```sh
 rankmill search scifact "statistical inference" --out runs/night
 ```
