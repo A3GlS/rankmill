@@ -138,6 +138,34 @@ class ExperimentTests(unittest.TestCase):
         compare(self.root, self.run)
         self.assertIn("&lt;script&gt;blue", (self.run / "report.html").read_text())
 
+    def test_search_limit_option(self):
+        import subprocess
+        import sys
+
+        tune(self.root, self.run, 1, 42)
+        base = [
+            sys.executable, "-m", "rankmill", "search",
+            str(self.root), "red blue", "--out", str(self.run),
+        ]
+        full = subprocess.run(base, capture_output=True, text=True)
+        self.assertEqual(full.returncode, 0, full.stderr)
+        self.assertEqual(len(full.stdout.splitlines()), 2)
+        limited = subprocess.run(base + ["--limit", "1"], capture_output=True, text=True)
+        self.assertEqual(limited.returncode, 0, limited.stderr)
+        self.assertEqual(len(limited.stdout.splitlines()), 1)
+        jsonl = subprocess.run(
+            base + ["--limit", "1", "--jsonl"], capture_output=True, text=True
+        )
+        self.assertEqual(jsonl.returncode, 0, jsonl.stderr)
+        self.assertEqual(len(jsonl.stdout.splitlines()), 1)
+        for bad in ("0", "-1"):
+            with self.subTest(bad=bad):
+                result = subprocess.run(
+                    base + ["--limit", bad], capture_output=True, text=True
+                )
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("--limit", result.stderr)
+
     def test_search_reports_no_results(self):
         tune(self.root, self.run, 1, 42)
 
