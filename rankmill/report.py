@@ -3,11 +3,11 @@
 from html import escape
 
 
-def render(out, run, summary, rows, queries):
-    def row_html(row):
+def render(out, run, summary, rows, queries, *, redact_queries=False):
+    def row_html(index, row):
         delta = row["selected"] - row["baseline"]
         kind = "win" if delta > 0 else "loss" if delta < 0 else "tie"
-        query = escape(queries[row["id"]]["text"])
+        query = f"Query #{index}" if redact_queries else escape(queries[row["id"]]["text"])
         return f"""<tr class="{kind}"><td dir="auto">{query}</td><td>{row["baseline"]:.3f}</td><td>{row["selected"]:.3f}</td><td>{delta:+.3f}</td></tr>"""
 
     count = summary["queries"]
@@ -52,7 +52,7 @@ table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:t
  <input id="query-search" type="search" placeholder="Find a query" aria-label="Find a query">
  <button id="reset-filters" type="button">Reset filters</button>
 </section>
-<table><thead><tr><th>Query</th><th>BM25</th><th>Selected</th><th>Change</th></tr></thead><tbody id="queries">{"".join(map(row_html, ordered))}</tbody></table>
+<table><thead><tr><th>Query</th><th>BM25</th><th>Selected</th><th>Change</th></tr></thead><tbody id="queries">{"".join(row_html(i, row) for i, row in enumerate(ordered, 1))}</tbody></table>
 <p id="no-matches" role="status" hidden>No queries match the current filters.</p>
 <script>
 const resultFilter=document.querySelector("#result-filter")
