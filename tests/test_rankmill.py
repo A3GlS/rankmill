@@ -16,6 +16,31 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(index.search("blue"), [])
         self.assertEqual(index.search("red", k=0), [])
 
+    def test_recipe_rejects_invalid_values(self):
+        invalid = [
+            ({"k1": float("nan")}, "k1"),
+            ({"k1": float("inf")}, "k1"),
+            ({"k1": 0}, "k1"),
+            ({"k1": -1}, "k1"),
+            ({"b": -0.1}, "b"),
+            ({"b": 1.5}, "b"),
+            ({"b": float("nan")}, "b"),
+            ({"title": -1}, "title"),
+            ({"title": float("-inf")}, "title"),
+            ({"rarity": -0.5}, "rarity"),
+            ({"coverage": -1}, "coverage"),
+        ]
+        for kwargs, field in invalid:
+            with self.subTest(**kwargs):
+                with self.assertRaisesRegex(ValueError, f"recipe {field} "):
+                    Recipe(**kwargs)
+
+    def test_recipe_accepts_valid_edge_values(self):
+        self.assertEqual(Recipe().k1, 1.2)
+        recipe = Recipe(k1=2.5, b=0, title=0, rarity=2, coverage=2)
+        self.assertEqual((recipe.b, recipe.title, recipe.coverage), (0, 0, 2))
+        self.assertEqual(Recipe(b=1).b, 1)
+
     def test_ties_keep_insertion_order_at_the_cutoff(self):
         from rankmill.formulas import BASE, compile_score
 

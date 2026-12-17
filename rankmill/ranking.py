@@ -16,6 +16,29 @@ class Recipe:
     rarity: float = 1.0
     coverage: float = 0.0
 
+    def __post_init__(self):
+        rules = {
+            "k1": (lambda v: v > 0, "must be positive"),
+            "b": (lambda v: 0 <= v <= 1, "must be between 0 and 1"),
+            "title": (lambda v: v >= 0, "must be nonnegative"),
+            "rarity": (lambda v: v >= 0, "must be nonnegative"),
+            "coverage": (lambda v: v >= 0, "must be nonnegative"),
+        }
+        for name, (in_range, message) in rules.items():
+            value = getattr(self, name)
+            if isinstance(value, bool) or isinstance(value, (str, bytes)):
+                raise ValueError(f"recipe {name} must be a number, got {value!r}")
+            try:
+                number = float(value)
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(
+                    f"recipe {name} must be a number, got {value!r}"
+                ) from None
+            if not math.isfinite(number):
+                raise ValueError(f"recipe {name} must be finite, got {value!r}")
+            if not in_range(number):
+                raise ValueError(f"recipe {name} {message}, got {value!r}")
+
 
 def tokens(text):
     return re.findall(r"\w+", text.casefold())
