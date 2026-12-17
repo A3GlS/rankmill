@@ -34,7 +34,16 @@ def _format_query(query: str, max_len: int = 120) -> str:
     return f'"{text}"'
 
 
-def _load_search_results(folder: Path, out: Path, query: str) -> tuple[dict, list[str]]:
+def _positive_int(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return number
+
+
+def _load_search_results(
+    folder: Path, out: Path, query: str, limit: int = 10
+) -> tuple[dict, list[str]]:
     if (out / "history.json").exists():
         from .formulas import CHOICES, compile_score
 
@@ -44,11 +53,11 @@ def _load_search_results(folder: Path, out: Path, query: str) -> tuple[dict, lis
         recipe = Recipe(**json.loads((out / "recipe.json").read_text(encoding="utf-8")))
     docs = read_rows(folder / "corpus.jsonl")
     index = Index(docs)
-    return docs, index.top(index.prepare(query), recipe)
+    return docs, index.top(index.prepare(query), recipe, k=limit)
 
 
-def _search_jsonl(folder: Path, out: Path, query: str) -> None:
-    docs, matches = _load_search_results(folder, out, query)
+def _search_jsonl(folder: Path, out: Path, query: str, limit: int = 10) -> None:
+    docs, matches = _load_search_results(folder, out, query, limit)
     for rank, key in enumerate(matches, 1):
         doc = docs[key]
         record = {
@@ -59,8 +68,8 @@ def _search_jsonl(folder: Path, out: Path, query: str) -> None:
         print(json.dumps(record, ensure_ascii=False))
 
 
-def _search_text(folder: Path, out: Path, query: str) -> None:
-    docs, matches = _load_search_results(folder, out, query)
+def _search_text(folder: Path, out: Path, query: str, limit: int = 10) -> None:
+    docs, matches = _load_search_results(folder, out, query, limit)
     if not matches:
         label = "document" if len(docs) == 1 else "documents"
         if not query.strip():
@@ -151,6 +160,10 @@ def main():
                 action="store_true",
                 help="emit one JSON object per result with rank, id, and title",
             )
+            p.add_argument(
+                "--limit", type=_positive_int, default=10,
+                help="print at most this many results (default: 10)",
+            )
     args = parser.parse_args()
     try:
         if args.command == "fetch":
@@ -180,9 +193,9 @@ def main():
                 _render_redacted_report(args.out)
         else:
             if args.jsonl:
-                _search_jsonl(args.data, args.out, args.query)
+                _search_jsonl(args.data, args.out, args.query, args.limit)
             else:
-                _search_text(args.data, args.out, args.query)
+                _search_text(args.data, args.out, args.query, args.limit)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
 
