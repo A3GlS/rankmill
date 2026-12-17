@@ -79,6 +79,17 @@ class RankingTests(unittest.TestCase):
         self.assertAlmostEqual(score, 1.0)
         self.assertEqual(recall, 1)
 
+    def test_top_rejects_non_integer_k(self):
+        index = Index({"a": {"text": "red"}})
+        for bad in (2.5, True, "3"):
+            with self.subTest(k=bad):
+                with self.assertRaisesRegex(ValueError, "k must be a whole number"):
+                    index.search("red", k=bad)
+        # Zero, negative and positive whole numbers behave as before.
+        self.assertEqual(index.search("red", k=0), [])
+        self.assertEqual(index.search("red", k=-1), [])
+        self.assertEqual(index.search("red", k=1), ["a"])
+
     def test_metrics_use_graded_relevance_at_rank_ten(self):
         labels = {"low": 1, "high": 3}
         fillers = [f"unjudged-{i}" for i in range(9)]
