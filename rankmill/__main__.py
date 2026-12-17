@@ -28,6 +28,15 @@ def _search_jsonl(folder: Path, out: Path, query: str) -> None:
         print(json.dumps(record, ensure_ascii=False))
 
 
+def _render_redacted_report(out: Path) -> None:
+    from .report import render
+
+    state_path = out / "history.json" if (out / "history.json").exists() else out / "run.json"
+    run = json.loads(state_path.read_text(encoding="utf-8"))
+    test_data = json.loads((out / "test.json").read_text(encoding="utf-8"))
+    render(out, run, test_data["summary"], test_data["results"], {}, redact_queries=True)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Tune a lexical ranker on local relevance judgments."
@@ -58,6 +67,10 @@ def main():
         "--low-memory", action="store_true",
         help="bound the training-query feature cache; can slow down each trial",
     )
+    night.add_argument(
+        "--redact-queries", action="store_true",
+        help="replace query text and IDs with opaque row numbers in report.html",
+    )
     for command, help_text in [
         ("tune", "optimize training nDCG@10"),
         ("test", "compare on held-out queries"),
@@ -72,6 +85,11 @@ def main():
             p.add_argument(
                 "--min-baseline-recall", action="store_true",
                 help="only select recipes with training recall at least BM25's",
+            )
+        if command == "test":
+            p.add_argument(
+                "--redact-queries", action="store_true",
+                help="replace query text and IDs with opaque row numbers in report.html",
             )
         if command == "search":
             p.add_argument("query")
@@ -91,6 +109,8 @@ def main():
                 args.data, args.out, args.hours, args.trials, args.seed,
                 low_memory=args.low_memory,
             )
+            if args.redact_queries:
+                _render_redacted_report(args.out)
         elif args.command == "tune":
             if args.min_baseline_recall:
                 from .recall_tune import tune_recall
@@ -103,6 +123,8 @@ def main():
 
             if not compare_recall_if_used(args.data, args.out):
                 compare(args.data, args.out)
+            if args.redact_queries:
+                _render_redacted_report(args.out)
         else:
             if args.jsonl:
                 _search_jsonl(args.data, args.out, args.query)
