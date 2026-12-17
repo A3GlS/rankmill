@@ -168,6 +168,12 @@ def main():
                 "--limit", type=_positive_int, default=10,
                 help="print at most this many results (default: 10)",
             )
+    cmp_cmd = commands.add_parser(
+        "compare",
+        help="paired offline comparison of two saved test.json runs",
+    )
+    cmp_cmd.add_argument("first", type=Path, help="baseline run test.json")
+    cmp_cmd.add_argument("second", type=Path, help="candidate run test.json")
     args = parser.parse_args()
     try:
         if args.command == "fetch":
@@ -194,6 +200,10 @@ def main():
                 args.data, args.out, redact_queries=args.redact_queries
             ):
                 compare(args.data, args.out, redact_queries=args.redact_queries)
+        elif args.command == "compare":
+            from .compare_runs import compare_test_runs
+
+            print(json.dumps(compare_test_runs(args.first, args.second), indent=2))
         else:
             if args.jsonl:
                 _search_jsonl(args.data, args.out, args.query, args.limit)
