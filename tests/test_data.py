@@ -135,6 +135,12 @@ class JudgmentsTests(unittest.TestCase):
         self.assertIn("score must be a whole number", message)
         self.assertIn("'1.0'", message)
 
+    def test_missing_score_reports_file_and_physical_line(self):
+        path = self._write_qrels(["query-id\tcorpus-id\tscore", "", "q1\td1"])
+        with self.assertRaises(ValueError) as ctx:
+            judgments(path, self.docs, self.queries)
+        self.assertIn(f"{path}:3 score must be a whole number", str(ctx.exception))
+
     def test_missing_columns_are_named(self):
         for header, missing in [
             (["query-id\tcorpus-id"], "score"),

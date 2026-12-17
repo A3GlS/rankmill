@@ -80,7 +80,7 @@ def judgments(path, docs, queries):
             q, d = row["query-id"], row["corpus-id"]
             try:
                 grade = int(row["score"])
-            except ValueError:
+            except (TypeError, ValueError):
                 raise ValueError(
                     f"{path}:{line} score must be a whole number, "
                     f"got {row['score']!r}"
