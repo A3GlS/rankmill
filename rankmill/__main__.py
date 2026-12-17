@@ -2,13 +2,39 @@ import argparse
 from importlib import metadata
 import json
 from pathlib import Path
+import unicodedata
 
 from .data import download, read_rows
-from .experiment import compare, search, tune
-from .ranking import Index, Recipe
+from .experiment import compare, tune
+from .ranking import Index, Recipe, tokens
 
 
-def _search_jsonl(folder: Path, out: Path, query: str) -> None:
+def _format_query(query: str, max_len: int = 120) -> str:
+    """Format query text safely for single-line human-readable terminal output."""
+    parts = []
+    for ch in query:
+        code = ord(ch)
+        if ch == "\\":
+            parts.append("\\\\")
+        elif ch == '"':
+            parts.append('\\"')
+        elif ch == "\n":
+            parts.append("\\n")
+        elif ch == "\r":
+            parts.append("\\r")
+        elif ch == "\t":
+            parts.append("\\t")
+        elif not ch.isprintable() or unicodedata.category(ch).startswith("C"):
+            parts.append(f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}")
+        else:
+            parts.append(ch)
+    text = "".join(parts)
+    if len(text) > max_len:
+        text = text[: max_len - 3] + "..."
+    return f'"{text}"'
+
+
+def _load_search_results(folder: Path, out: Path, query: str) -> tuple[dict, list[str]]:
     if (out / "history.json").exists():
         from .formulas import CHOICES, compile_score
 
@@ -18,7 +44,12 @@ def _search_jsonl(folder: Path, out: Path, query: str) -> None:
         recipe = Recipe(**json.loads((out / "recipe.json").read_text(encoding="utf-8")))
     docs = read_rows(folder / "corpus.jsonl")
     index = Index(docs)
-    for rank, key in enumerate(index.top(index.prepare(query), recipe), 1):
+    return docs, index.top(index.prepare(query), recipe)
+
+
+def _search_jsonl(folder: Path, out: Path, query: str) -> None:
+    docs, matches = _load_search_results(folder, out, query)
+    for rank, key in enumerate(matches, 1):
         doc = docs[key]
         record = {
             "rank": rank,
@@ -26,6 +57,28 @@ def _search_jsonl(folder: Path, out: Path, query: str) -> None:
             "title": doc.get("title") or doc["text"][:120],
         }
         print(json.dumps(record, ensure_ascii=False))
+
+
+def _search_text(folder: Path, out: Path, query: str) -> None:
+    docs, matches = _load_search_results(folder, out, query)
+    if not matches:
+        label = "document" if len(docs) == 1 else "documents"
+        if not query.strip():
+            print(f"No matching documents: query is empty (searched {len(docs)} {label}).")
+        elif not tokens(query):
+            print(
+                f"No matching documents for query {_format_query(query)}: "
+                f"query has no searchable terms (searched {len(docs)} {label})."
+            )
+        else:
+            print(
+                f"No matching documents for query {_format_query(query)} "
+                f"(searched {len(docs)} {label})."
+            )
+        return
+    for key in matches:
+        doc = docs[key]
+        print(key, doc.get("title") or doc["text"][:120], sep="\t")
 
 
 def _render_redacted_report(out: Path) -> None:
@@ -129,7 +182,7 @@ def main():
             if args.jsonl:
                 _search_jsonl(args.data, args.out, args.query)
             else:
-                search(args.data, args.out, args.query)
+                _search_text(args.data, args.out, args.query)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
 

@@ -82,6 +82,47 @@ class SearchJsonlTests(unittest.TestCase):
         self.assertEqual(len(lines), 3)
         self.assertTrue(any(line.startswith("doc-uni\tCafé\tguide — 日本語") for line in lines))
 
+    def test_single_matching_query_keeps_tsv_format(self):
+        output = self._run_cli("search", str(self.data), "brewing", "--out", str(self.out))
+        self.assertEqual(output, "doc-uni\tCafé\tguide — 日本語\n")
+
+    def test_no_match_prints_clear_message_with_safe_query(self):
+        output = self._run_cli("search", str(self.data), "nonexistenttermxyz", "--out", str(self.out))
+        self.assertEqual(
+            output.strip(),
+            'No matching documents for query "nonexistenttermxyz" (searched 3 documents).',
+        )
+
+    def test_no_match_escapes_control_characters_in_query(self):
+        output = self._run_cli(
+            "search", str(self.data), "bad\n\x1b[31m\tquery\x9b", "--out", str(self.out)
+        )
+        lines = output.splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertNotIn("\x1b", lines[0])
+        self.assertNotIn("\x9b", lines[0])
+        self.assertIn(r'"bad\n\x1b[31m\tquery\x9b"', lines[0])
+
+    def test_empty_and_punctuation_queries_print_clear_messages(self):
+        for empty_query in ("", "   "):
+            with self.subTest(query=empty_query):
+                output = self._run_cli("search", str(self.data), empty_query, "--out", str(self.out))
+                self.assertEqual(
+                    output.strip(),
+                    "No matching documents: query is empty (searched 3 documents).",
+                )
+                jsonl_output = self._run_cli(
+                    "search", str(self.data), empty_query, "--out", str(self.out), "--jsonl"
+                )
+                self.assertEqual(jsonl_output, "")
+
+        punct_output = self._run_cli("search", str(self.data), "!!! ???", "--out", str(self.out))
+        self.assertEqual(
+            punct_output.strip(),
+            'No matching documents for query "!!! ???": '
+            "query has no searchable terms (searched 3 documents).",
+        )
+
     def test_jsonl_works_with_overnight_tiny_offline_example(self):
         repo_root = Path(__file__).resolve().parents[1]
         tiny = repo_root / "examples" / "tiny-offline"
