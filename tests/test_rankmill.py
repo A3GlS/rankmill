@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 from math import log2
 import tempfile
@@ -5,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from rankmill import Index, Recipe
-from rankmill.experiment import compare, metrics, tune
+from rankmill.experiment import compare, metrics, search, tune
 
 
 class RankingTests(unittest.TestCase):
@@ -91,6 +93,21 @@ class ExperimentTests(unittest.TestCase):
         test.write_text(self.header + "1\t1\t1\n")
         compare(self.root, self.run)
         self.assertIn("&lt;script&gt;blue", (self.run / "report.html").read_text())
+
+    def test_search_reports_no_results(self):
+        tune(self.root, self.run, 1, 42)
+
+        def run_search(query):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                search(self.root, self.run, query)
+            return out.getvalue()
+
+        self.assertIn('No documents matched "green".', run_search("green"))
+        self.assertIn("empty query", run_search(""))
+        self.assertIn("empty query", run_search("   "))
+        # A matching query keeps the current tab-separated format.
+        self.assertEqual(run_search("red"), "0\tred\n")
 
     def test_overnight_resume_and_export(self):
         from runpy import run_path
