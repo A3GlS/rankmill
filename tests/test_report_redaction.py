@@ -12,9 +12,12 @@ class ReportRedactionTests(unittest.TestCase):
     def test_render_redact_queries_omits_query_text_and_ids(self):
         secret_text = "SECRET_CUSTOMER_QUERY_TOKEN_98765"
         secret_id = "SECRET_QUERY_ID_43210"
+        secret_setting = "SYNTHETIC_SCORER_SETTING"
+        secret_source = "SYNTHETIC_SCORER_SOURCE"
         run = {
             "seed": 42,
-            "best": {"k1": 1.2},
+            "best": {"k1": 1.2, "label": secret_setting},
+            "source": "# " + secret_source,
             "trials": [{"trial": 1, "kept": True, "ndcg": 0.8, "recall": 1.0, "seconds": 0.1}],
         }
         summary = {
@@ -40,6 +43,8 @@ class ReportRedactionTests(unittest.TestCase):
             html = (out / "report.html").read_text(encoding="utf-8")
             self.assertNotIn(secret_text, html)
             self.assertNotIn(secret_id, html)
+            self.assertNotIn(secret_setting, html)
+            self.assertNotIn(secret_source, html)
             self.assertNotIn("q-second-id", html)
             self.assertNotIn("another confidential prompt", html)
             self.assertIn("Query #1", html)
@@ -52,6 +57,11 @@ class ReportRedactionTests(unittest.TestCase):
             self.assertIn('class="win"', html)
             self.assertIn("0.600", html)
             self.assertIn("0.700", html)
+
+            render(out, run, summary, rows, queries)
+            html = (out / "report.html").read_text(encoding="utf-8")
+            self.assertIn(secret_setting, html)
+            self.assertIn(secret_source, html)
 
     def test_cli_test_and_overnight_redact_queries_flag(self):
         secret_text = "SYNTHETIC_SECRET_QUERY_XYZ789"
