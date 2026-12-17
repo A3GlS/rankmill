@@ -63,6 +63,33 @@ class ReadRowsTests(unittest.TestCase):
                 self.assertIn(f"{path}:2", message)
                 self.assertNotIn(secret, message)
 
+    def test_non_string_or_int_ids_rejected(self):
+        for bad in ("null", "[1, 2]", "1.5", "true", "{\"a\": 1}"):
+            with self.subTest(bad=bad):
+                path = self._write_jsonl(
+                    "bad_id.jsonl", [f'{{"_id": {bad}, "text": "cat"}}']
+                )
+                with self.assertRaises(ValueError) as ctx:
+                    read_rows(path)
+                message = str(ctx.exception)
+                self.assertIn(f"{path}:1", message)
+                self.assertIn("_id", message)
+
+    def test_integer_id_kept_and_counts_as_duplicate_of_string(self):
+        path = self._write_jsonl(
+            "int_id.jsonl", ['{"_id": 7, "text": "cat"}']
+        )
+        self.assertEqual(set(read_rows(path)), {"7"})
+        # 1 and "1" are the same ID, so the second row is a duplicate.
+        path = self._write_jsonl(
+            "dup.jsonl", ['{"_id": 1, "text": "a"}', '{"_id": "1", "text": "b"}']
+        )
+        with self.assertRaises(ValueError) as ctx:
+            read_rows(path)
+        message = str(ctx.exception)
+        self.assertIn(f"{path}:2", message)
+        self.assertIn("duplicate", message)
+
     def test_missing_required_fields_on_line_2_report_file_and_line_without_doc_text(self):
         secret = "PRIVATE_DOC_PAYLOAD_MISSING_FIELD"
         cases = [

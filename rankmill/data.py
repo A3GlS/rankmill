@@ -43,7 +43,12 @@ def read_rows(path):
             if missing:
                 fields = ", ".join(missing)
                 raise ValueError(f"{path}:{line} missing required field(s): {fields}")
-            key = str(row["_id"])
+            raw_id = row["_id"]
+            # A null or list ID would become "None" or "[1, 2]" and could
+            # never match a qrels entry: reject early with the real line.
+            if isinstance(raw_id, bool) or not isinstance(raw_id, (str, int)):
+                raise ValueError(f"{path}:{line} _id must be a string or integer")
+            key = str(raw_id)
             if (
                 key in rows
                 or not isinstance(row["text"], str)
