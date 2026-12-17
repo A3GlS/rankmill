@@ -31,6 +31,21 @@ class ReadRowsTests(unittest.TestCase):
         self.assertEqual(rows["1"]["title"], "first")
         self.assertEqual(rows["2"]["text"], "second body")
 
+    def test_blank_lines_skipped_and_line_numbers_kept(self):
+        path = self._write_jsonl(
+            "corpus.jsonl",
+            [self.valid_first, "", json.dumps({"_id": "2", "text": "second body"}), "  "],
+        )
+        self.assertEqual(set(read_rows(path)), {"1", "2"})
+        # The reported line is the real one: skipped lines still count.
+        path = self._write_jsonl("bad.jsonl", [self.valid_first, "", "not json"])
+        with self.assertRaisesRegex(ValueError, r":3 invalid JSON"):
+            read_rows(path)
+        # A file with only blank lines keeps the empty-file error.
+        path = self._write_jsonl("blank.jsonl", ["", "  "])
+        with self.assertRaisesRegex(ValueError, "empty file"):
+            read_rows(path)
+
     def test_invalid_json_on_line_2_reports_file_and_line_without_doc_text(self):
         secret = "PRIVATE_DOC_PAYLOAD_INVALID_JSON"
         path = self._write_jsonl(

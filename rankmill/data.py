@@ -33,6 +33,10 @@ def read_rows(path):
     rows = {}
     with path.open(encoding="utf-8-sig") as stream:
         for line, raw in enumerate(stream, 1):
+            if not raw.strip():
+                # Blank lines are harmless in JSONL; the enumerate
+                # keeps line numbers equal to the real file lines.
+                continue
             try:
                 row = json.loads(raw)
             except json.JSONDecodeError as exc:
