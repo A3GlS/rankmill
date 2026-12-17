@@ -55,7 +55,12 @@ class Index:
             lengths.append(sum(body.values()) + sum(title.values()))
             for term in body.keys() | title.keys():
                 self.postings[term].append((i, body[term], title[term]))
-        self.length = np.array(lengths) / max(float(np.mean(lengths)), 1e-9)
+        if lengths:
+            self.length = np.array(lengths) / max(float(np.mean(lengths)), 1e-9)
+        else:
+            # An empty index is a valid library object: no postings, so
+            # every search returns []. Averaging nothing would warn.
+            self.length = np.array([], dtype=float)
         for word, postings in self.postings.items():
             self.postings[word] = np.array(postings, dtype=np.int32).T
 

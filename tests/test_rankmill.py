@@ -4,6 +4,7 @@ import json
 from math import log2
 import tempfile
 import unittest
+import warnings
 from pathlib import Path
 
 from rankmill import Index, Recipe
@@ -17,6 +18,15 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(index.search("red", Recipe(title=3), k=1), ["b"])
         self.assertEqual(index.search("blue"), [])
         self.assertEqual(index.search("red", k=0), [])
+
+    def test_empty_index_search_is_quiet(self):
+        # Index is public API: an empty one must not leak numpy
+        # warnings (mean of empty slice, invalid scalar divide).
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            index = Index({})
+            self.assertEqual(index.search("cat"), [])
+            self.assertEqual(index.search("cat", k=0), [])
 
     def test_recipe_rejects_invalid_values(self):
         invalid = [
