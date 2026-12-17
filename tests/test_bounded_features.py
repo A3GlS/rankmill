@@ -1,4 +1,5 @@
 import json
+from contextlib import closing, contextmanager
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -54,11 +55,19 @@ class BoundedQueryFeatureTests(unittest.TestCase):
         self.assertFalse(cache.values)
         self.assertEqual(cache.bytes, 0)
 
+    @contextmanager
+    def _compatible_legacy_release(self):
+        # These tests exercise the historical bridge even after engine edits.
+        # Let the real checkpoint code compute the ID; only substitute the
+        # allow-list's audited release ID, not the checkpoint's hash calculation.
+        with patch("rankmill.night.fingerprint", return_value="fixture-dataset"):
+            with closing(sqlite3.connect(":memory:")) as fresh:
+                current_engine = checkpoint(fresh, Path("."), 42)["engine"]
+            with patch("rankmill.night.TUNE_FALLBACK_ENGINE", current_engine):
+                yield
 
     def test_legacy_default_metadata_is_preserved_without_cross_mode_resume(self):
-        with TemporaryDirectory() as directory, patch(
-            "rankmill.night.fingerprint", return_value="fixture-dataset"
-        ):
+        with TemporaryDirectory() as directory, self._compatible_legacy_release():
             db = sqlite3.connect(Path(directory) / "night.sqlite")
             self.addCleanup(db.close)
             db.execute("CREATE TABLE settings (metadata TEXT)")
@@ -71,15 +80,17 @@ class BoundedQueryFeatureTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "fresh output directory"):
                     checkpoint(db, Path(directory), seed, low_memory=low)
                 db.rollback()
+            with patch("rankmill.night.fingerprint", return_value="changed-dataset"):
+                with self.assertRaisesRegex(ValueError, "fresh output directory"):
+                    checkpoint(db, Path(directory), 42)
+            db.rollback()
             self.assertEqual(db.execute("SELECT metadata FROM settings").fetchone(), (raw,))
 
     def test_pre_fallback_checkpoints_require_matching_engine_and_mode(self):
         # Actual overnight ID at fc67919, before the tune fallback.
         engine = "95bac0fe9bd7124f60d43f05820fbd3e7771300ff6941d53dfe6ce16bf8baf68"
         for low in (False, True):
-            with self.subTest(low_memory=low), patch(
-                "rankmill.night.fingerprint", return_value="fixture-dataset"
-            ):
+            with self.subTest(low_memory=low), self._compatible_legacy_release():
                 db = sqlite3.connect(":memory:")
                 self.addCleanup(db.close)
                 saved = dict(dataset="fixture-dataset", seed=42, engine=engine)
