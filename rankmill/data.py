@@ -63,6 +63,7 @@ def read_rows(path):
 
 def judgments(path, docs, queries):
     labels = {}
+    seen = {}
     with path.open(encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
         missing = [
@@ -73,7 +74,9 @@ def judgments(path, docs, queries):
             raise ValueError(
                 f"{path}: qrels header is missing column(s): {', '.join(missing)}"
             )
-        for line, row in enumerate(reader, 2):
+        for row in reader:
+            # DictReader skips blank lines, so reader.reader.line_num gives the real line.
+            line = reader.reader.line_num
             q, d = row["query-id"], row["corpus-id"]
             try:
                 grade = int(row["score"])
@@ -86,6 +89,12 @@ def judgments(path, docs, queries):
                 raise ValueError(
                     f"{path}:{line} invalid judgment {q}, {d} "
                     "(unknown query or document, or a negative grade)"
+                )
+            previous = seen.setdefault((q, d), grade)
+            if previous != grade:
+                raise ValueError(
+                    f"{path}:{line} conflicting judgments for "
+                    f"{q}, {d}: {previous} and {grade}"
                 )
             if grade:
                 labels.setdefault(q, {})[d] = grade
