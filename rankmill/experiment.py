@@ -16,12 +16,18 @@ from .strategy import propose
 def metrics(ranked, labels):
     """nDCG@10 and recall of a ranked list against graded labels.
 
+    Repeated document IDs keep their rank but earn no additional gain.
+
     A query with no positive labels (no judgments, or every grade 0)
     returns (0.0, 0.0) instead of raising ZeroDivisionError: there is no
     ranking signal to measure, and one such query must not kill a whole
     evaluation.
     """
-    gains = [labels.get(d, 0) for d in ranked[:10]]
+    seen = set()
+    gains = []
+    for doc_id in ranked[:10]:
+        gains.append(0 if doc_id in seen else labels.get(doc_id, 0))
+        seen.add(doc_id)
     ideal = sorted(labels.values(), reverse=True)[:10]
 
     def dcg(values):

@@ -63,6 +63,19 @@ class RankingTests(unittest.TestCase):
                 self.assertEqual(index.search("lake", *args), ids[:10])
                 self.assertEqual(index.search("lake", *args, k=3), ids[:3])
 
+    def test_metrics_count_each_document_once(self):
+        self.assertEqual(metrics(["a", "a"], {"a": 1}), (1, 1))
+
+    def test_metrics_keep_ranks_after_a_repeat(self):
+        score, recall = metrics(["a", "a", "b"], {"a": 3, "b": 1})
+        self.assertAlmostEqual(score, (3 + 1 / log2(4)) / (3 + 1 / log2(3)))
+        self.assertEqual(recall, 1)
+
+    def test_metrics_do_not_promote_rank_eleven_after_repeats(self):
+        score, recall = metrics(["a"] * 10 + ["b"], {"a": 1, "b": 1})
+        self.assertAlmostEqual(score, 1 / (1 + 1 / log2(3)))
+        self.assertEqual(recall, 0.5)
+
     def test_metrics(self):
         score, recall = metrics(["wrong", "a"], {"a": 1})
         self.assertAlmostEqual(score, 0.6309297536)
