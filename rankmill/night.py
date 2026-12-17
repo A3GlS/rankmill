@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 import sqlite3
+from collections import OrderedDict
 from contextlib import closing
 from pathlib import Path
 from statistics import fmean
@@ -21,25 +22,34 @@ from .ranking import Index
 
 
 class BoundedQueryFeatures:
-    """Keep a fixed budget of prepared query features; recompute the rest."""
+    """Cache prepared query features in LRU order within entry and byte limits."""
 
     def __init__(self, index, queries, *, max_bytes=8 * 1024 * 1024, max_entries=256):
         self.index = index
         self.queries = queries
         self.max_bytes = max_bytes
         self.max_entries = max_entries
-        self.values = {}
+        self.values = OrderedDict()
         self.bytes = 0
 
     def __getitem__(self, query):
         if query in self.values:
+            self.values.move_to_end(query)
             return self.values[query]
         prepared = self.index.prepare(self.queries[query]["text"])
-        size = sum(array.nbytes for array in prepared[:-1]) if prepared else 0
-        if len(self.values) < self.max_entries and size <= self.max_bytes - self.bytes:
-            self.values[query] = prepared
-            self.bytes += size
+        size = self._size(prepared)
+        if self.max_entries <= 0 or size > self.max_bytes:
+            return prepared
+        while len(self.values) >= self.max_entries or self.bytes + size > self.max_bytes:
+            _, oldest = self.values.popitem(last=False)
+            self.bytes -= self._size(oldest)
+        self.values[query] = prepared
+        self.bytes += size
         return prepared
+
+    @staticmethod
+    def _size(prepared):
+        return sum(array.nbytes for array in prepared[:-1]) if prepared else 0
 
 
 def checkpoint(db, folder, seed, *, low_memory=False):
