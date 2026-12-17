@@ -64,11 +64,29 @@ def read_rows(path):
 def judgments(path, docs, queries):
     labels = {}
     with path.open(encoding="utf-8-sig") as stream:
-        for row in csv.DictReader(stream, delimiter="\t"):
+        reader = csv.DictReader(stream, delimiter="\t")
+        missing = [
+            column for column in ("query-id", "corpus-id", "score")
+            if column not in (reader.fieldnames or [])
+        ]
+        if missing:
+            raise ValueError(
+                f"{path}: qrels header is missing column(s): {', '.join(missing)}"
+            )
+        for line, row in enumerate(reader, 2):
             q, d = row["query-id"], row["corpus-id"]
-            grade = int(row["score"])
+            try:
+                grade = int(row["score"])
+            except ValueError:
+                raise ValueError(
+                    f"{path}:{line} score must be a whole number, "
+                    f"got {row['score']!r}"
+                ) from None
             if q not in queries or d not in docs or grade < 0:
-                raise ValueError(f"invalid judgment {q}, {d} in {path}")
+                raise ValueError(
+                    f"{path}:{line} invalid judgment {q}, {d} "
+                    "(unknown query or document, or a negative grade)"
+                )
             if grade:
                 labels.setdefault(q, {})[d] = grade
     if not labels:
