@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rankmill.data import read_rows
+from rankmill.data import judgments, read_rows
 
 
 class ReadRowsTests(unittest.TestCase):
@@ -82,6 +82,50 @@ class ReadRowsTests(unittest.TestCase):
                 self.assertIn(f"{path}:2", message)
                 self.assertIn(expected_field, message)
                 self.assertNotIn(secret, message)
+
+
+class JudgmentsTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.docs = {"d1": {"text": "cat"}}
+        self.queries = {"q1": {"text": "cat"}}
+
+    def _write_qrels(self, lines: list[str]) -> Path:
+        path = self.root / "qrels" / "train.tsv"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return path
+
+    def test_float_score_reports_file_line_and_expectation(self):
+        path = self._write_qrels(["query-id\tcorpus-id\tscore", "q1\td1\t1.0"])
+        with self.assertRaises(ValueError) as ctx:
+            judgments(path, self.docs, self.queries)
+        message = str(ctx.exception)
+        self.assertIn(f"{path}:2", message)
+        self.assertIn("score must be a whole number", message)
+        self.assertIn("'1.0'", message)
+
+    def test_missing_columns_are_named(self):
+        for header, missing in [
+            (["query-id\tcorpus-id"], "score"),
+            (["corpus-id\tscore"], "query-id"),
+            (["query-id\tscore"], "corpus-id"),
+        ]:
+            with self.subTest(missing=missing):
+                path = self._write_qrels(header + ["q1\td1\t1"])
+                with self.assertRaises(ValueError) as ctx:
+                    judgments(path, self.docs, self.queries)
+                message = str(ctx.exception)
+                self.assertIn(str(path), message)
+                self.assertIn(f"missing column(s): {missing}", message)
+
+    def test_valid_qrels_still_loads(self):
+        path = self._write_qrels(
+            ["query-id\tcorpus-id\tscore", "q1\td1\t2", "q1\td1\t0"]
+        )
+        self.assertEqual(judgments(path, self.docs, self.queries), {"q1": {"d1": 2}})
 
 
 if __name__ == "__main__":
