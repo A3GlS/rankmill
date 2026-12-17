@@ -155,23 +155,4 @@ def compare_run(folder, out, run, selected):
     render(out, run, summary, rows, queries)
 
 
-def search(folder, out, query):
-    if (out / "history.json").exists():
-        from .formulas import CHOICES, compile_score
 
-        best = json.loads((out / "history.json").read_text())["best"]
-        recipe = compile_score(tuple(best[field] for field in CHOICES))
-    else:
-        recipe = Recipe(**json.loads((out / "recipe.json").read_text()))
-    docs = read_rows(folder / "corpus.jsonl")
-    index = Index(docs)
-    results = index.top(index.prepare(query), recipe)
-    if not results:
-        if not query.strip():
-            print("No results for an empty query.")
-        else:
-            print(f"No documents matched {json.dumps(query, ensure_ascii=False)}.")
-        return
-    for key in results:
-        doc = docs[key]
-        print(key, doc.get("title") or doc["text"][:120], sep="\t")

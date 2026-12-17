@@ -8,7 +8,7 @@ import warnings
 from pathlib import Path
 
 from rankmill import Index, Recipe
-from rankmill.experiment import compare, metrics, search, tune
+from rankmill.experiment import compare, metrics, tune
 
 
 class RankingTests(unittest.TestCase):
@@ -139,17 +139,21 @@ class ExperimentTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;blue", (self.run / "report.html").read_text())
 
     def test_search_reports_no_results(self):
+        # Covers the CLI search path (rankmill.__main__), the only one
+        # left: the duplicate experiment.search was removed in #57.
+        from rankmill.__main__ import _search_text
+
         tune(self.root, self.run, 1, 42)
 
         def run_search(query):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
-                search(self.root, self.run, query)
+                _search_text(self.root, self.run, query)
             return out.getvalue()
 
-        self.assertIn('No documents matched "green".', run_search("green"))
-        self.assertIn("empty query", run_search(""))
-        self.assertIn("empty query", run_search("   "))
+        self.assertIn("No matching documents for query", run_search("green"))
+        self.assertIn("query is empty", run_search(""))
+        self.assertIn("query is empty", run_search("   "))
         # A matching query keeps the current tab-separated format.
         self.assertEqual(run_search("red"), "0\tred\n")
 
