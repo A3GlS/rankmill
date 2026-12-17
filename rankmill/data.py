@@ -48,6 +48,10 @@ def read_rows(path):
             # never match a qrels entry: reject early with the real line.
             if isinstance(raw_id, bool) or not isinstance(raw_id, (str, int)):
                 raise ValueError(f"{path}:{line} _id must be a string or integer")
+            if isinstance(raw_id, str) and not raw_id.strip():
+                # A blank id can never be referenced from qrels and prints
+                # as an empty first column.
+                raise ValueError(f"{path}:{line} _id must not be empty")
             key = str(raw_id)
             if (
                 key in rows

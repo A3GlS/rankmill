@@ -75,6 +75,18 @@ class ReadRowsTests(unittest.TestCase):
                 self.assertIn(f"{path}:1", message)
                 self.assertIn("_id", message)
 
+    def test_empty_and_whitespace_ids_rejected(self):
+        for bad in ("", "   "):
+            with self.subTest(bad=bad):
+                path = self._write_jsonl(
+                    "empty_id.jsonl", [json.dumps({"_id": bad, "text": "cat"})]
+                )
+                with self.assertRaises(ValueError) as ctx:
+                    read_rows(path)
+                message = str(ctx.exception)
+                self.assertIn(f"{path}:1", message)
+                self.assertIn("_id", message)
+
     def test_integer_id_kept_and_counts_as_duplicate_of_string(self):
         path = self._write_jsonl(
             "int_id.jsonl", ['{"_id": 7, "text": "cat"}']
