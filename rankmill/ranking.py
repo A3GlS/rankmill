@@ -81,6 +81,9 @@ class Index:
         return indices, body, title, weights, self.length[indices], len(terms)
 
     def top(self, features, recipe, k=10):
+        # bool is an int in Python: a stray flag must not read as k=1.
+        if isinstance(k, bool) or not isinstance(k, int):
+            raise ValueError(f"k must be a whole number, got {k!r}")
         if features is None or k <= 0:
             return []
         if callable(recipe):
