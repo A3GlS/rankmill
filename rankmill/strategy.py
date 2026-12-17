@@ -1,6 +1,7 @@
 """Edit this file to try a new search policy. No test labels are available here."""
 
 from dataclasses import asdict
+from itertools import product
 from random import Random
 
 from .ranking import Recipe
@@ -28,6 +29,11 @@ def propose(history, seed):
         for field in rng.sample(list(SPACE), width):
             params[field] = rng.choice(SPACE[field])
         candidate = Recipe(**params)
+        if candidate not in history:
+            return candidate
+    # Collisions do not mean the grid is exhausted.
+    for values in product(*SPACE.values()):
+        candidate = Recipe(**dict(zip(SPACE, values)))
         if candidate not in history:
             return candidate
     raise ValueError("no unseen recipe found")
