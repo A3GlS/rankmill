@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from rankmill.data import judgments, read_rows
+from rankmill.experiment import metrics
 
 
 class ReadRowsTests(unittest.TestCase):
@@ -116,8 +117,8 @@ class JudgmentsTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.docs = {"d1": {"text": "cat"}}
-        self.queries = {"q1": {"text": "cat"}}
+        self.docs = {"d1": {"text": "cat"}, "d2": {"text": "dog"}}
+        self.queries = {"q1": {"text": "cat"}, "q2": {"text": "dog"}}
 
     def _write_qrels(self, lines: list[str]) -> Path:
         path = self.root / "qrels" / "train.tsv"
@@ -150,9 +151,51 @@ class JudgmentsTests(unittest.TestCase):
 
     def test_valid_qrels_still_loads(self):
         path = self._write_qrels(
-            ["query-id\tcorpus-id\tscore", "q1\td1\t2", "q1\td1\t0"]
+            ["query-id\tcorpus-id\tscore", "q1\td1\t2", "q1\td2\t0"]
         )
         self.assertEqual(judgments(path, self.docs, self.queries), {"q1": {"d1": 2}})
+
+    def test_conflicting_judgments_rejected_in_both_orders(self):
+        for first, second in [(1, 3), (3, 1), (0, 1), (1, 0)]:
+            with self.subTest(first=first, second=second):
+                path = self._write_qrels(
+                    [
+                        "query-id\tcorpus-id\tscore",
+                        f"q1\td1\t{first}",
+                        "q1\td2\t2",
+                        "",
+                        f"q1\td1\t{second}",
+                    ]
+                )
+                with self.assertRaises(ValueError) as ctx:
+                    judgments(path, self.docs, self.queries)
+                message = str(ctx.exception)
+                self.assertIn(f"{path}:5", message)
+                self.assertIn("conflicting", message)
+
+    def test_identical_duplicates_do_not_change_labels_or_scores(self):
+        clean_path = self._write_qrels(
+            ["query-id\tcorpus-id\tscore", "q1\td1\t2", "q1\td2\t0", "q2\td1\t0"]
+        )
+        clean_labels = judgments(clean_path, self.docs, self.queries)
+        dup_path = self._write_qrels(
+            [
+                "query-id\tcorpus-id\tscore",
+                "q1\td1\t2",
+                "q1\td2\t0",
+                "q2\td1\t0",
+                "q1\td1\t2",
+                "q1\td2\t0",
+                "q2\td1\t0",
+            ]
+        )
+        dup_labels = judgments(dup_path, self.docs, self.queries)
+        self.assertEqual(dup_labels, {"q1": {"d1": 2}})
+        self.assertEqual(dup_labels, clean_labels)
+        self.assertEqual(
+            metrics(["d2", "d1"], dup_labels["q1"]),
+            metrics(["d2", "d1"], clean_labels["q1"]),
+        )
 
 
 if __name__ == "__main__":
