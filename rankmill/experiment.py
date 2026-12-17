@@ -14,13 +14,23 @@ from .strategy import propose
 
 
 def metrics(ranked, labels):
+    """nDCG@10 and recall of a ranked list against graded labels.
+
+    A query with no positive labels (no judgments, or every grade 0)
+    returns (0.0, 0.0) instead of raising ZeroDivisionError: there is no
+    ranking signal to measure, and one such query must not kill a whole
+    evaluation.
+    """
     gains = [labels.get(d, 0) for d in ranked[:10]]
     ideal = sorted(labels.values(), reverse=True)[:10]
 
     def dcg(values):
         return sum(v / math.log2(i + 2) for i, v in enumerate(values))
 
-    return dcg(gains) / dcg(ideal), sum(g > 0 for g in gains) / len(labels)
+    ideal_dcg = dcg(ideal)
+    if not labels or ideal_dcg == 0:
+        return 0.0, 0.0
+    return dcg(gains) / ideal_dcg, sum(g > 0 for g in gains) / len(labels)
 
 
 def evaluate(index, features, labels, recipe):

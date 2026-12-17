@@ -60,6 +60,15 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(metrics([], {"a": 1}), (0, 0))
         self.assertEqual(metrics(["a", "b"], {"a": 2, "b": 1}), (1, 1))
 
+    def test_metrics_without_positive_labels_is_zero(self):
+        # No judgments, or every grade 0: no ranking signal, no crash.
+        self.assertEqual(metrics(["a"], {}), (0.0, 0.0))
+        self.assertEqual(metrics(["a", "b"], {"a": 0, "b": 0}), (0.0, 0.0))
+        # Queries with positives are unchanged.
+        score, recall = metrics(["a"], {"a": 2})
+        self.assertAlmostEqual(score, 1.0)
+        self.assertEqual(recall, 1)
+
     def test_metrics_use_graded_relevance_at_rank_ten(self):
         labels = {"low": 1, "high": 3}
         fillers = [f"unjudged-{i}" for i in range(9)]
