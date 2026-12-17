@@ -27,6 +27,26 @@ class BoundedQueryFeatureTests(unittest.TestCase):
         self.assertEqual(set(cache.values), {"q1", "q3"})
         self.assertEqual(cache.bytes, size)
 
+    def test_hits_refresh_recency_and_later_queries_are_cached(self):
+        cache = BoundedQueryFeatures(self.index, self.queries, max_entries=2)
+        first = cache["q1"]
+        cache["q3"]
+        self.assertIs(cache["q1"], first)
+        later = cache["q2"]
+        self.assertEqual(set(cache.values), {"q1", "q2"})
+        self.assertIs(cache["q2"], later)
+
+    def test_byte_budget_can_require_multiple_evictions(self):
+        size = sum(a.nbytes for a in self.index.prepare("alpha beta")[:-1])
+        self.queries["q4"] = {"text": "beta"}
+        cache = BoundedQueryFeatures(self.index, self.queries, max_bytes=size)
+        cache["q1"]
+        cache["q4"]
+        self.assertEqual(cache.bytes, size)
+        cache["q2"]
+        self.assertEqual(set(cache.values), {"q2"})
+        self.assertEqual(cache.bytes, size)
+
     def test_zero_entry_cap_retains_nothing(self):
         cache = BoundedQueryFeatures(self.index, self.queries, max_entries=0)
         self.assertIsNone(cache["q3"])
