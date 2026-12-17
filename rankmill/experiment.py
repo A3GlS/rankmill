@@ -8,7 +8,7 @@ from time import monotonic
 
 import numpy as np
 
-from .data import fingerprint, judgments, read_rows
+from .data import fingerprint, holdout_fingerprint, judgments, read_rows
 from .ranking import Index, Recipe
 from .strategy import propose
 
@@ -130,7 +130,16 @@ def compare_run(folder, out, run, selected):
         summary[name] = dict(ndcg=ndcg, recall=recall)
     print(json.dumps(summary, indent=2))
     rows = [dict(id=q, baseline=base[q][0], selected=best[q][0]) for q in test]
-    save(out / "test.json", dict(summary=summary, recipe=run["best"], results=rows))
+    save(
+        out / "test.json",
+        dict(
+            dataset=run["dataset"],
+            test_dataset=holdout_fingerprint(folder),
+            summary=summary,
+            recipe=run["best"],
+            results=rows,
+        ),
+    )
     from .report import render
 
     render(out, run, summary, rows, queries)
