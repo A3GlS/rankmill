@@ -52,10 +52,12 @@ def read_rows(path):
             # never match a qrels entry: reject early with the real line.
             if isinstance(raw_id, bool) or not isinstance(raw_id, (str, int)):
                 raise ValueError(f"{path}:{line} _id must be a string or integer")
-            if isinstance(raw_id, str) and not raw_id.strip():
-                # A blank id can never be referenced from qrels and prints
-                # as an empty first column.
-                raise ValueError(f"{path}:{line} _id must not be empty")
+            if isinstance(raw_id, str):
+                trimmed = raw_id.strip()
+                if not trimmed:
+                    raise ValueError(f"{path}:{line} _id must not be empty")
+                if raw_id != trimmed:
+                    raise ValueError(f"{path}:{line} _id must not have leading or trailing whitespace")
             key = str(raw_id)
             if (
                 key in rows
@@ -86,6 +88,11 @@ def judgments(path, docs, queries):
             # DictReader skips blank lines, so reader.reader.line_num gives the real line.
             line = reader.reader.line_num
             q, d = row["query-id"], row["corpus-id"]
+            for column, value in (("query-id", q), ("corpus-id", d)):
+                if value is not None and value != value.strip():
+                    raise ValueError(
+                        f"{path}:{line} {column} must not have leading or trailing whitespace"
+                    )
             try:
                 grade = int(row["score"])
             except (TypeError, ValueError):
