@@ -22,7 +22,7 @@ from .ranking import Index
 
 
 class BoundedQueryFeatures:
-    """Cache prepared query features in LRU order within entry and byte limits."""
+    """Cache matching queries in LRU order within entry and byte limits."""
 
     def __init__(self, index, queries, *, max_bytes=8 * 1024 * 1024, max_entries=256):
         self.index = index
@@ -37,6 +37,8 @@ class BoundedQueryFeatures:
             self.values.move_to_end(query)
             return self.values[query]
         prepared = self.index.prepare(self.queries[query]["text"])
+        if prepared is None:
+            return None
         size = self._size(prepared)
         if self.max_entries <= 0 or size > self.max_bytes:
             return prepared
