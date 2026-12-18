@@ -131,6 +131,14 @@ rankmill test mydata --out runs/store
 
 The second invocation resumes to 64 total trials. Use a separate output directory per concurrent experiment or code change. Compare on test data after selecting your strategy. Re-run test after extending a run to refresh the report.
 
+To run an offline paired comparison between two saved `test.json` files, use `rankmill compare`:
+
+```sh
+rankmill compare runs/run-a/test.json runs/run-b/test.json
+```
+
+Both `test.json` files must be evaluated on the **same dataset and judgments**; `compare` matches rows by query ID and rejects missing, duplicate, or mismatched query IDs.
+
 ## Apply the recipe to new documents
 
 ```python
