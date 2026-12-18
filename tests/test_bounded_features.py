@@ -25,17 +25,29 @@ class BoundedQueryFeatureTests(unittest.TestCase):
             text = self.queries[q]["text"]
             self.assertEqual(self.index.top(cache[q], lambda f, n: score(f, n)),
                              self.index.top(self.index.prepare(text), lambda f, n: score(f, n)))
-        self.assertEqual(set(cache.values), {"q1", "q3"})
+        self.assertEqual(set(cache.values), {"q1"})
         self.assertEqual(cache.bytes, size)
 
     def test_hits_refresh_recency_and_later_queries_are_cached(self):
         cache = BoundedQueryFeatures(self.index, self.queries, max_entries=2)
+        self.queries["q3"] = {"text": "beta"}
         first = cache["q1"]
         cache["q3"]
         self.assertIs(cache["q1"], first)
         later = cache["q2"]
         self.assertEqual(set(cache.values), {"q1", "q2"})
         self.assertIs(cache["q2"], later)
+
+    def test_no_match_queries_do_not_evict_prepared_features(self):
+        self.queries["q4"] = {"text": "giraffe"}
+        cache = BoundedQueryFeatures(self.index, self.queries, max_entries=2)
+        first = cache["q1"]
+        size = cache.bytes
+        self.assertIsNone(cache["q3"])
+        self.assertIsNone(cache["q4"])
+        self.assertIs(cache["q1"], first)
+        self.assertEqual(list(cache.values), ["q1"])
+        self.assertEqual(cache.bytes, size)
 
     def test_byte_budget_can_require_multiple_evictions(self):
         size = sum(a.nbytes for a in self.index.prepare("alpha beta")[:-1])
