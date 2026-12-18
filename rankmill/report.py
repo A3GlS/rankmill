@@ -30,7 +30,7 @@ def render(out, run, summary, rows, queries, *, redact_queries=False):
                 + "</pre></details>"
             )
     trials = "".join(
-        f"<tr><td>{r['trial']} &nbsp; {'kept' if r['kept'] else ''}</td><td>{r['ndcg']:.5f}</td><td>{r['recall']:.5f}</td><td>{r['seconds']:.2f}s</td></tr>"
+        f"<tr><td>{escape(str(r['trial']))} &nbsp; {'kept' if r['kept'] else ''}</td><td>{r['ndcg']:.5f}</td><td>{r['recall']:.5f}</td><td>{r['seconds']:.2f}s</td></tr>"
         for r in run["trials"]
     )
     page = f"""<!doctype html><html lang="en"><meta charset="utf-8">
@@ -44,7 +44,7 @@ article{{background:white;flex:1 1 210px;border:1px solid #dde3ed;border-radius:
 table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}}td,th{{padding:12px 6px;border-bottom:1px solid #d7dfea;text-align:right}}td:first-child,th:first-child{{text-align:left;overflow-wrap:anywhere}}
 .win td:last-child{{color:#00734a}}.loss td:last-child{{color:#b43319}}summary,select,button{{cursor:pointer}}summary{{font-weight:bold}}details{{padding:16px 0;border-block:1px solid #c4ccd7}}select,input,button{{font:inherit;max-width:100%;padding:8px;border:1px solid #cad2dc;border-radius:7px}}button{{background:white;color:inherit}}button:focus-visible{{outline:2px solid #142f54;outline-offset:2px}}@media(max-width:550px){{td,th{{font-size:12px;padding:8px 3px}}}}
 </style>
-<header><strong>Rankmill</strong><span>{len(run["trials"])} trials · Seed {run["seed"]}</span></header>
+<header><strong>Rankmill</strong><span>{len(run["trials"])} trials · Seed {escape(str(run["seed"]))}</span></header>
 <h1>Held-out nDCG@10</h1>
 <section>{cards}<article>Mean change<b>{summary["delta"]:+.4f}</b>95% paired interval [{low:+.4f}, {high:+.4f}]</article></section>
 <p>{settings}</p>
