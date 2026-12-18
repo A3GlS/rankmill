@@ -68,6 +68,10 @@ def _search_jsonl(folder: Path, out: Path, query: str, limit: int = 10) -> None:
         print(json.dumps(record, ensure_ascii=False))
 
 
+# Escape field delimiters and every line boundary recognized by str.splitlines().
+_TEXT_FIELD_ESCAPES = {ord(ch): ascii(ch)[1:-1] for ch in "\t\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"}
+
+
 def _search_text(folder: Path, out: Path, query: str, limit: int = 10) -> None:
     docs, matches = _load_search_results(folder, out, query, limit)
     if not matches:
@@ -87,7 +91,8 @@ def _search_text(folder: Path, out: Path, query: str, limit: int = 10) -> None:
         return
     for key in matches:
         doc = docs[key]
-        print(key, doc.get("title") or doc["text"][:120], sep="\t")
+        title = doc.get("title") or doc["text"][:120]
+        print(key.translate(_TEXT_FIELD_ESCAPES), title.translate(_TEXT_FIELD_ESCAPES), sep="\t")
 
 
 def main():

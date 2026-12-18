@@ -76,15 +76,28 @@ class SearchJsonlTests(unittest.TestCase):
         )
         self.assertEqual(output, "")
 
-    def test_default_terminal_output_preserved(self):
+    def test_text_results_preserve_two_columns_including_fallback_titles(self):
         output = self._run_cli("search", str(self.data), "espresso", "--out", str(self.out))
-        lines = output.splitlines()
-        self.assertEqual(len(lines), 3)
-        self.assertTrue(any(line.startswith("doc-uni\tCafé\tguide — 日本語") for line in lines))
+        rows = [line.split("\t") for line in output.splitlines()]
+        self.assertCountEqual(rows, [
+            ["doc-uni", r"Café\tguide — 日本語"],
+            ["doc-tab", r"Column1\tColumn2\tNotes"],
+            ["doc-notitle", r"espresso\tfallback\tbody"],
+        ])
 
-    def test_single_matching_query_keeps_tsv_format(self):
-        output = self._run_cli("search", str(self.data), "brewing", "--out", str(self.out))
-        self.assertEqual(output, "doc-uni\tCafé\tguide — 日本語\n")
+    def test_text_escapes_separators_in_id_and_title(self):
+        doc = {"_id": "a\t1", "title": "Hello\tworld\r\nsecond line", "text": "cat"}
+        (self.data / "corpus.jsonl").write_text(json.dumps(doc) + "\n", encoding="utf-8")
+        args = ("search", str(self.data), "cat", "--out", str(self.out))
+        self.assertEqual(self._run_cli(*args), r"a\t1" + "\t" + r"Hello\tworld\r\nsecond line" + "\n")
+        record = json.loads(self._run_cli(*args, "--jsonl"))
+        self.assertEqual((record["id"], record["title"]), (doc["_id"], doc["title"]))
+
+    def test_text_keeps_printable_punctuation_and_escapes_unicode_line_breaks(self):
+        doc = {"_id": "book:1", "title": 'Café "uno" / C:\\books\u2028日本語', "text": "cat"}
+        (self.data / "corpus.jsonl").write_text(json.dumps(doc) + "\n", encoding="utf-8")
+        output = self._run_cli("search", str(self.data), "cat", "--out", str(self.out))
+        self.assertEqual(output, "book:1\t" + r'Café "uno" / C:\books\u2028日本語' + "\n")
 
     def test_no_match_prints_clear_message_with_safe_query(self):
         output = self._run_cli("search", str(self.data), "nonexistenttermxyz", "--out", str(self.out))
