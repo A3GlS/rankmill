@@ -111,15 +111,20 @@ def judgments(path, docs, queries):
     return labels
 
 
-def fingerprint(folder):
+def _fingerprint(folder, names):
     digest = hashlib.sha256()
-    for name in FILES[:3]:
-        digest.update(hashlib.sha256((folder / name).read_bytes()).digest())
+    for name in names:
+        file_digest = hashlib.sha256()
+        with (folder / name).open("rb") as stream:
+            for chunk in iter(lambda: stream.read(64 * 1024), b""):
+                file_digest.update(chunk)
+        digest.update(file_digest.digest())
     return digest.hexdigest()
+
+
+def fingerprint(folder):
+    return _fingerprint(folder, FILES[:3])
 
 
 def holdout_fingerprint(folder):
-    digest = hashlib.sha256()
-    for name in FILES:
-        digest.update(hashlib.sha256((folder / name).read_bytes()).digest())
-    return digest.hexdigest()
+    return _fingerprint(folder, FILES)
