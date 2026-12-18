@@ -79,9 +79,11 @@ class BoundedQueryFeatureTests(unittest.TestCase):
                 yield
 
     def test_legacy_default_metadata_is_preserved_without_cross_mode_resume(self):
-        with TemporaryDirectory() as directory, self._compatible_legacy_release():
-            db = sqlite3.connect(Path(directory) / "night.sqlite")
-            self.addCleanup(db.close)
+        with (
+            TemporaryDirectory() as directory,
+            self._compatible_legacy_release(),
+            closing(sqlite3.connect(Path(directory) / "night.sqlite")) as db,
+        ):
             db.execute("CREATE TABLE settings (metadata TEXT)")
             saved = dict(dataset="fixture-dataset", seed=42, engine=LEGACY_DEFAULT_ENGINE)
             raw = json.dumps(saved)
