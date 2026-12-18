@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from rankmill.__main__ import main
 from rankmill.experiment import tune
+from rankmill.formulas import BASE, CHOICES
 
 
 class SearchJsonlTests(unittest.TestCase):
@@ -56,6 +57,37 @@ class SearchJsonlTests(unittest.TestCase):
         with patch.object(sys, "argv", ["rankmill", *args]), contextlib.redirect_stdout(buf):
             main()
         return buf.getvalue()
+
+    def _search_error(self, out: Path) -> str:
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as caught:
+            self._run_cli("search", str(self.data), "espresso", "--out", str(out))
+        self.assertEqual(caught.exception.code, 2)
+        return stderr.getvalue()
+
+    def test_search_names_both_artifacts_when_output_is_ambiguous(self):
+        best = dict(zip(CHOICES, BASE))
+        (self.out / "history.json").write_text(json.dumps({"best": best}), encoding="utf-8")
+        error = self._search_error(self.out)
+        self.assertIn("both history.json and recipe.json", error)
+        self.assertIn("--out", error)
+
+        (self.out / "recipe.json").unlink()
+        output = self._run_cli("search", str(self.data), "espresso", "--out", str(self.out))
+        self.assertIn("doc-uni", output)
+
+    def test_search_suggests_tuning_when_output_has_no_recipe(self):
+        empty = self.root / "empty"
+        empty.mkdir()
+        error = self._search_error(empty)
+        self.assertIn("no tuned recipe", error)
+        self.assertIn("rankmill tune", error)
+        self.assertIn("rankmill overnight", error)
+        self.assertIn("--out", error)
+
+    def test_search_preserves_a_malformed_recipe_error(self):
+        (self.out / "recipe.json").write_text("{", encoding="utf-8")
+        self.assertIn("Expecting property name", self._search_error(self.out))
 
     def test_jsonl_emits_rank_id_and_title_preserving_unicode_and_tabs(self):
         output = self._run_cli("search", str(self.data), "espresso", "--out", str(self.out), "--jsonl")

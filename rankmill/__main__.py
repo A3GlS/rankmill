@@ -52,13 +52,21 @@ def _positive_int(value: str) -> int:
 def _load_search_results(
     folder: Path, out: Path, query: str, limit: int = 10
 ) -> tuple[dict, list[str]]:
-    if (out / "history.json").exists():
+    history_path = out / "history.json"
+    recipe_path = out / "recipe.json"
+    if history_path.exists():
+        if recipe_path.exists():
+            raise ValueError(f"{out} contains both history.json and recipe.json. "
+                             "Use --out to select a directory with only the intended result.")
         from .formulas import CHOICES, compile_score
 
-        best = json.loads((out / "history.json").read_text(encoding="utf-8"))["best"]
+        best = json.loads(history_path.read_text(encoding="utf-8"))["best"]
         recipe = compile_score(tuple(best[field] for field in CHOICES))
+    elif recipe_path.exists():
+        recipe = Recipe(**json.loads(recipe_path.read_text(encoding="utf-8")))
     else:
-        recipe = Recipe(**json.loads((out / "recipe.json").read_text(encoding="utf-8")))
+        raise ValueError(f"no tuned recipe in {out}. Run rankmill tune or rankmill overnight "
+                         "first, or check --out.")
     docs = read_rows(folder / "corpus.jsonl")
     index = Index(docs)
     return docs, index.top(index.prepare(query), recipe, k=limit)
