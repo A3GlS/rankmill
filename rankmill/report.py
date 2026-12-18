@@ -42,20 +42,20 @@ header,section{{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-betwe
 header{{border-bottom:1px solid #c4ccd7;padding-bottom:20px}}h1{{letter-spacing:-.04em;font-size:clamp(28px,5vw,48px);margin-bottom:10px}}
 article{{background:white;flex:1 1 210px;border:1px solid #dde3ed;border-radius:14px;padding:20px}}article:last-child{{background:#142f54;color:white}}b{{display:block;font-size:38px;letter-spacing:-1px}}
 table{{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}}td,th{{padding:12px 6px;border-bottom:1px solid #d7dfea;text-align:right}}td:first-child,th:first-child{{text-align:left;overflow-wrap:anywhere}}
-.win td:last-child{{color:#00734a}}.loss td:last-child{{color:#b43319}}summary,select,button{{cursor:pointer}}summary{{font-weight:bold}}details{{padding:16px 0;border-block:1px solid #c4ccd7}}select,input,button{{font:inherit;max-width:100%;padding:8px;border:1px solid #cad2dc;border-radius:7px}}button{{background:white;color:inherit}}button:focus-visible{{outline:2px solid #142f54;outline-offset:2px}}@media(max-width:550px){{td,th{{font-size:12px;padding:8px 3px}}}}
+.win td:last-child{{color:#00734a}}.loss td:last-child{{color:#b43319}}summary,select,button{{cursor:pointer}}summary{{font-weight:bold}}details{{padding:16px 0;border-block:1px solid #c4ccd7}}select,input,button{{font:inherit;max-width:100%;padding:8px;border:1px solid #cad2dc;border-radius:7px}}button{{background:white;color:inherit}}button:focus-visible{{outline:2px solid #142f54;outline-offset:2px}}@media(max-width:550px){{td,th{{font-size:12px;padding:8px 3px}}}}.visually-hidden{{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
 </style>
 <header><strong>Rankmill</strong><span>{len(run["trials"])} trials · Seed {escape(str(run["seed"]))}</span></header>
 <h1>Held-out nDCG@10</h1>
 <section>{cards}<article>Mean change<b>{summary["delta"]:+.4f}</b>95% paired interval [{low:+.4f}, {high:+.4f}]</article></section>
 <p>{settings}</p>
-<details><summary>Training history</summary><table><thead><tr><th>Trial</th><th>nDCG@10</th><th>Recall@10</th><th>Scoring</th></tr></thead><tbody>{trials}</tbody></table></details>
+<details><summary>Training history</summary><table><caption class="visually-hidden">Training history</caption><thead><tr><th scope="col">Trial</th><th scope="col">nDCG@10</th><th scope="col">Recall@10</th><th scope="col">Scoring</th></tr></thead><tbody>{trials}</tbody></table></details>
 <h2>Query changes</h2>
 <section>
  <select id="result-filter" aria-label="Result filter"><option value="">All ({count})</option><option value="loss">Worse ({summary["losses"]})</option><option value="win">Better ({summary["wins"]})</option><option value="tie">Tied ({count - summary["wins"] - summary["losses"]})</option></select>
  <input id="query-search" type="search" placeholder="Find a query" aria-label="Find a query">
  <button id="reset-filters" type="button">Reset filters</button>
 </section>
-<table><thead><tr><th>Query</th><th>BM25</th><th>Selected</th><th>Change</th></tr></thead><tbody id="queries">{"".join(row_html(i, row) for i, row in enumerate(ordered, 1))}</tbody></table>
+<table><caption class="visually-hidden">Query changes</caption><thead><tr><th scope="col">Query</th><th scope="col">BM25</th><th scope="col">Selected</th><th scope="col">Change</th></tr></thead><tbody id="queries">{"".join(row_html(i, row) for i, row in enumerate(ordered, 1))}</tbody></table>
 <p id="no-matches" role="status" hidden>No queries match the current filters.</p>
 <script>
 const resultFilter=document.querySelector("#result-filter")
