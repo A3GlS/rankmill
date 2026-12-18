@@ -74,9 +74,15 @@ def judgments(path, docs, queries):
     seen = {}
     with path.open(encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
+        columns = reader.fieldnames or []
+        seen_columns = set()
+        for column in columns:
+            if column in seen_columns:
+                raise ValueError(f"{path}:{reader.line_num} duplicate qrels column {column!r}")
+            seen_columns.add(column)
         missing = [
             column for column in ("query-id", "corpus-id", "score")
-            if column not in (reader.fieldnames or [])
+            if column not in seen_columns
         ]
         if missing:
             raise ValueError(
@@ -85,6 +91,8 @@ def judgments(path, docs, queries):
         for row in reader:
             # DictReader skips blank lines, so reader.reader.line_num gives the real line.
             line = reader.reader.line_num
+            if None in row:
+                raise ValueError(f"{path}:{line} too many fields for the qrels header")
             q, d = row["query-id"], row["corpus-id"]
             try:
                 grade = int(row["score"])

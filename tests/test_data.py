@@ -188,6 +188,22 @@ class JudgmentsTests(unittest.TestCase):
         )
         self.assertEqual(judgments(path, self.docs, self.queries), {"q1": {"d1": 2}})
 
+    def test_qrels_rejects_duplicate_column_names(self):
+        path = self._write_qrels(["query-id\tcorpus-id\tscore\tscore", "q1\td1\t0\t1"])
+        with self.assertRaises(ValueError) as caught:
+            judgments(path, self.docs, self.queries)
+        self.assertIn(f"{path}:1 duplicate qrels column 'score'", str(caught.exception))
+
+    def test_qrels_rejects_fields_without_headers(self):
+        path = self._write_qrels(["query-id\tcorpus-id\tscore", "", "q1\td1\t1\textra"])
+        with self.assertRaises(ValueError) as caught:
+            judgments(path, self.docs, self.queries)
+        self.assertIn(f"{path}:3 too many fields", str(caught.exception))
+
+    def test_qrels_allows_additional_named_metadata(self):
+        path = self._write_qrels(["query-id\tcorpus-id\tscore\tnote", "q1\td1\t1\tmanual"])
+        self.assertEqual(judgments(path, self.docs, self.queries), {"q1": {"d1": 1}})
+
     def test_conflicting_judgments_rejected_in_both_orders(self):
         for first, second in [(1, 3), (3, 1), (0, 1), (1, 0)]:
             with self.subTest(first=first, second=second):
