@@ -79,6 +79,14 @@ class ReadRowsTests(unittest.TestCase):
                 self.assertIn(f"{path}:2", message)
                 self.assertNotIn(secret, message)
 
+    def test_invalid_utf8_names_the_jsonl_file(self):
+        path = self._write_jsonl("bad_encoding.jsonl", [self.valid_first])
+        with path.open("ab") as stream:
+            stream.write(b'{"_id":"b","text":"caf\xff"}\n')
+        with self.assertRaises(ValueError) as caught:
+            read_rows(path)
+        self.assertIn(f"{path}: dataset file is not valid UTF-8", str(caught.exception))
+
     def test_non_string_or_int_ids_rejected(self):
         for bad in ("null", "[1, 2]", "1.5", "true", "{\"a\": 1}"):
             with self.subTest(bad=bad):
@@ -152,6 +160,18 @@ class JudgmentsTests(unittest.TestCase):
         path.parent.mkdir(exist_ok=True)
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         return path
+
+    def test_invalid_utf8_names_the_qrels_file(self):
+        path = self._write_qrels(["query-id\tcorpus-id\tscore"])
+        with path.open("ab") as stream:
+            stream.write(b"q1\td\xff\t1\n")
+        with self.assertRaises(ValueError) as caught:
+            judgments(path, self.docs, self.queries)
+        self.assertIn(f"{path}: dataset file is not valid UTF-8", str(caught.exception))
+
+    def test_utf8_bom_is_accepted_in_qrels(self):
+        path = self._write_qrels(["\ufeffquery-id\tcorpus-id\tscore", "q1\td1\t1"])
+        self.assertEqual(judgments(path, self.docs, self.queries), {"q1": {"d1": 1}})
 
     def test_float_score_reports_file_line_and_expectation(self):
         path = self._write_qrels(["query-id\tcorpus-id\tscore", "q1\td1\t1.0"])

@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import urlopen
@@ -29,9 +30,18 @@ def download(folder: Path):
         (Path(tmp) / "scifact").rename(folder)
 
 
+@contextmanager
+def _open_dataset(path):
+    try:
+        with path.open(encoding="utf-8-sig") as stream:
+            yield stream
+    except UnicodeDecodeError:
+        raise ValueError(f"{path}: dataset file is not valid UTF-8") from None
+
+
 def read_rows(path):
     rows = {}
-    with path.open(encoding="utf-8-sig") as stream:
+    with _open_dataset(path) as stream:
         for line, raw in enumerate(stream, 1):
             if not raw.strip():
                 # Blank lines are harmless in JSONL; the enumerate
@@ -72,7 +82,7 @@ def read_rows(path):
 def judgments(path, docs, queries):
     labels = {}
     seen = {}
-    with path.open(encoding="utf-8-sig") as stream:
+    with _open_dataset(path) as stream:
         reader = csv.DictReader(stream, delimiter="\t")
         missing = [
             column for column in ("query-id", "corpus-id", "score")
