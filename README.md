@@ -99,6 +99,8 @@ The winner doubled title weight and raised length normalization from 0.75 to 1. 
 
 ## Use your data
 
+Rankmill case-folds text and treats runs of letters, numbers and underscores as tokens. Apostrophes and hyphens split tokens. It does not normalize accents (`café` and `cafe\u0301` produce different tokens) or segment adjacent CJK characters without separators.
+
 Create a directory with these four files. IDs must be consistent. Use actual tabs between judgment fields.
 
 ```text
