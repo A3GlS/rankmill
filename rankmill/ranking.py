@@ -3,6 +3,7 @@
 import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
@@ -44,14 +45,42 @@ def tokens(text):
     return re.findall(r"\w+", text.casefold())
 
 
+def _check_query(text):
+    if not isinstance(text, str):
+        raise ValueError(f"query must be a string, got {type(text).__name__}")
+
+
 class Index:
     def __init__(self, docs):
+        if not isinstance(docs, Mapping):
+            raise ValueError(
+                f"docs must be a mapping of IDs to documents, got {type(docs).__name__}"
+            )
         self.ids = list(docs)
         self.postings = defaultdict(list)
         lengths = []
-        for i, doc in enumerate(docs.values()):
-            body = Counter(tokens(doc["text"]))
-            title = Counter(tokens(doc.get("title", "")))
+        for i, (doc_id, doc) in enumerate(docs.items()):
+            if not isinstance(doc, Mapping):
+                raise ValueError(
+                    f"document {doc_id!r}: expected a mapping with 'text', "
+                    f"got {type(doc).__name__}"
+                )
+            if "text" not in doc:
+                raise ValueError(f"document {doc_id!r}: missing field 'text'")
+            text = doc["text"]
+            if not isinstance(text, str):
+                raise ValueError(
+                    f"document {doc_id!r}: 'text' must be a string, "
+                    f"got {type(text).__name__}"
+                )
+            heading = doc.get("title", "")
+            if not isinstance(heading, str):
+                raise ValueError(
+                    f"document {doc_id!r}: 'title' must be a string, "
+                    f"got {type(heading).__name__}"
+                )
+            body = Counter(tokens(text))
+            title = Counter(tokens(heading))
             lengths.append(sum(body.values()) + sum(title.values()))
             for term in body.keys() | title.keys():
                 self.postings[term].append((i, body[term], title[term]))
@@ -66,9 +95,11 @@ class Index:
 
     def search(self, text, recipe=Recipe(), k=10):
         """Return matching document IDs in descending score order."""
+        _check_query(text)
         return self.top(self.prepare(text), recipe, k)
 
     def prepare(self, text):
+        _check_query(text)
         terms = [
             self.postings[t] for t in dict.fromkeys(tokens(text)) if t in self.postings
         ]

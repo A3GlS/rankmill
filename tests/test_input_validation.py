@@ -1,0 +1,52 @@
+import unittest
+
+from rankmill import Index, Recipe
+
+
+class InputValidationTests(unittest.TestCase):
+    def test_missing_text_names_document_and_field(self):
+        with self.assertRaises((ValueError, TypeError)) as caught:
+            Index({"a": {"title": "cat"}})
+        message = str(caught.exception)
+        self.assertIn("a", message)
+        self.assertIn("text", message)
+
+    def test_non_string_text_names_document_and_field(self):
+        for bad in (123, None, b"cat", ["cat"]):
+            with self.subTest(value=bad):
+                with self.assertRaises((ValueError, TypeError)) as caught:
+                    Index({"doc-7": {"text": bad}})
+                message = str(caught.exception)
+                self.assertIn("doc-7", message)
+                self.assertIn("text", message)
+
+    def test_non_string_title_names_document_and_field(self):
+        for bad in (None, 123, b"cat"):
+            with self.subTest(value=bad):
+                with self.assertRaises((ValueError, TypeError)) as caught:
+                    Index({"doc-9": {"text": "cat", "title": bad}})
+                message = str(caught.exception)
+                self.assertIn("doc-9", message)
+                self.assertIn("title", message)
+
+    def test_search_and_prepare_reject_non_string_query(self):
+        index = Index({"a": {"text": "cat"}})
+        for bad in (None, b"cat", 123, ["cat"]):
+            with self.subTest(value=bad):
+                with self.assertRaises((ValueError, TypeError)) as caught:
+                    index.search(bad)
+                self.assertIn("query", str(caught.exception))
+                with self.assertRaises((ValueError, TypeError)) as caught:
+                    index.prepare(bad)
+                self.assertIn("query", str(caught.exception))
+
+    def test_valid_documents_missing_title_and_empty_index_still_work(self):
+        index = Index({"a": {"text": "red"}, "b": {"title": "red", "text": ""}})
+        self.assertEqual(index.search("Red"), ["a", "b"])
+        self.assertEqual(index.search("red", Recipe(title=3), k=1), ["b"])
+        self.assertEqual(index.search("blue"), [])
+        self.assertEqual(Index({}).search("cat"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
