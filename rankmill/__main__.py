@@ -90,15 +90,6 @@ def _search_text(folder: Path, out: Path, query: str, limit: int = 10) -> None:
         print(key, doc.get("title") or doc["text"][:120], sep="\t")
 
 
-def _render_redacted_report(out: Path) -> None:
-    from .report import render
-
-    state_path = out / "history.json" if (out / "history.json").exists() else out / "run.json"
-    run = json.loads(state_path.read_text(encoding="utf-8"))
-    test_data = json.loads((out / "test.json").read_text(encoding="utf-8"))
-    render(out, run, test_data["summary"], test_data["results"], {}, redact_queries=True)
-
-
 def main():
     parser = argparse.ArgumentParser(
         description="Tune a lexical ranker on local relevance judgments."
@@ -174,9 +165,8 @@ def main():
             overnight(
                 args.data, args.out, args.hours, args.trials, args.seed,
                 low_memory=args.low_memory,
+                redact_queries=args.redact_queries,
             )
-            if args.redact_queries:
-                _render_redacted_report(args.out)
         elif args.command == "tune":
             if args.min_baseline_recall:
                 from .recall_tune import tune_recall
@@ -187,10 +177,10 @@ def main():
         elif args.command == "test":
             from .recall_tune import compare_recall_if_used
 
-            if not compare_recall_if_used(args.data, args.out):
-                compare(args.data, args.out)
-            if args.redact_queries:
-                _render_redacted_report(args.out)
+            if not compare_recall_if_used(
+                args.data, args.out, redact_queries=args.redact_queries
+            ):
+                compare(args.data, args.out, redact_queries=args.redact_queries)
         else:
             if args.jsonl:
                 _search_jsonl(args.data, args.out, args.query, args.limit)
