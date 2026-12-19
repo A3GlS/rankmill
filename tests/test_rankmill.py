@@ -17,7 +17,6 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(index.search("Red"), ["a", "b"])
         self.assertEqual(index.search("red", Recipe(title=3), k=1), ["b"])
         self.assertEqual(index.search("blue"), [])
-        self.assertEqual(index.search("red", k=0), [])
 
     def test_empty_index_search_is_quiet(self):
         # Index is public API: an empty one must not leak numpy
@@ -26,7 +25,6 @@ class RankingTests(unittest.TestCase):
             warnings.simplefilter("error")
             index = Index({})
             self.assertEqual(index.search("cat"), [])
-            self.assertEqual(index.search("cat", k=0), [])
 
     def test_recipe_rejects_invalid_values(self):
         invalid = [
@@ -98,10 +96,17 @@ class RankingTests(unittest.TestCase):
             with self.subTest(k=bad):
                 with self.assertRaisesRegex(ValueError, "k must be a whole number"):
                     index.search("red", k=bad)
-        # Zero, negative and positive whole numbers behave as before.
-        self.assertEqual(index.search("red", k=0), [])
-        self.assertEqual(index.search("red", k=-1), [])
+
+    def test_top_and_search_require_a_positive_limit(self):
+        index = Index({"a": {"text": "red"}})
+        for limit in (0, -3):
+            with self.subTest(limit=limit):
+                with self.assertRaisesRegex(ValueError, "k must be positive"):
+                    index.search("red", k=limit)
+                with self.assertRaisesRegex(ValueError, "k must be positive"):
+                    index.top(None, Recipe(), k=limit)
         self.assertEqual(index.search("red", k=1), ["a"])
+        self.assertEqual(index.search("red", k=2), ["a"])
 
     def test_metrics_use_graded_relevance_at_rank_ten(self):
         labels = {"low": 1, "high": 3}

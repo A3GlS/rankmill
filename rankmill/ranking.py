@@ -115,7 +115,9 @@ class Index:
         # bool is an int in Python: a stray flag must not read as k=1.
         if isinstance(k, bool) or not isinstance(k, int):
             raise ValueError(f"k must be a whole number, got {k!r}")
-        if features is None or k <= 0:
+        if k <= 0:
+            raise ValueError(f"k must be positive, got {k}")
+        if features is None:
             return []
         if callable(recipe):
             scores = recipe(features, len(self.ids))
