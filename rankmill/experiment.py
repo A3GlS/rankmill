@@ -59,6 +59,18 @@ def engine_id():
     return digest.hexdigest()
 
 
+def trial_cap_reached(run, trials):
+    completed = len(run["trials"])
+    if completed < trials:
+        return False
+    unit = "trial" if completed == 1 else "trials"
+    print(
+        f"{completed} {unit} already completed. No new trials for --trials {trials}. "
+        f"Raise --trials above {completed} to continue."
+    )
+    return True
+
+
 def tune(folder, out, trials, seed):
     if seed < 0:
         raise ValueError("seed must be nonnegative")
@@ -75,6 +87,10 @@ def tune(folder, out, trials, seed):
         raise ValueError(
             "dataset, seed or engine changed, use another output directory"
         )
+    if trial_cap_reached(run, trials):
+        save(out / "recipe.json", run["best"])
+        print("Best:", run["best"])
+        return
     history = {Recipe(**row["recipe"]): row["ndcg"] for row in run["trials"]}
     docs = read_rows(folder / "corpus.jsonl")
     queries = read_rows(folder / "queries.jsonl")
