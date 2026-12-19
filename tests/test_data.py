@@ -126,6 +126,17 @@ class ReadRowsTests(unittest.TestCase):
         self.assertIn(f"{path}:2", message)
         self.assertIn("duplicate", message)
 
+    def test_padded_document_or_query_id_reports_its_source_line(self):
+        for filename, value in [("corpus.jsonl", " d1"), ("queries.jsonl", "q1\t")]:
+            with self.subTest(filename=filename):
+                path = self._write_jsonl(
+                    filename, [self.valid_first, json.dumps({"_id": value, "text": "cat"})]
+                )
+                with self.assertRaises(ValueError) as caught:
+                    read_rows(path)
+                self.assertIn(f"{path}:2 _id", str(caught.exception))
+                self.assertIn("leading or trailing whitespace", str(caught.exception))
+
     def test_missing_required_fields_on_line_2_report_file_and_line_without_doc_text(self):
         secret = "PRIVATE_DOC_PAYLOAD_MISSING_FIELD"
         cases = [
@@ -201,6 +212,15 @@ class JudgmentsTests(unittest.TestCase):
                 message = str(ctx.exception)
                 self.assertIn(str(path), message)
                 self.assertIn(f"missing column(s): {missing}", message)
+
+    def test_padded_qrels_id_reports_the_column_and_line(self):
+        for query, doc, column in [(" q1", "d1", "query-id"), ("q1", "d1 ", "corpus-id")]:
+            with self.subTest(column=column):
+                path = self._write_qrels(["query-id\tcorpus-id\tscore", "", f"{query}\t{doc}\t1"])
+                with self.assertRaises(ValueError) as caught:
+                    judgments(path, self.docs, self.queries)
+                self.assertIn(f"{path}:3 {column}", str(caught.exception))
+                self.assertIn("leading or trailing whitespace", str(caught.exception))
 
     def test_valid_qrels_still_loads(self):
         path = self._write_qrels(
