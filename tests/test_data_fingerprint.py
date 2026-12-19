@@ -1,9 +1,11 @@
+import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
-from rankmill.data import fingerprint, holdout_fingerprint
+from rankmill.data import FILES, fingerprint, holdout_fingerprint
 from rankmill.experiment import compare, tune
 
 
@@ -22,6 +24,19 @@ def _write_dataset(root: Path, *, test_qrels: str = "q2\td1\t1\n") -> Path:
 
 
 class DatasetFingerprintTests(unittest.TestCase):
+    def test_streaming_preserves_checkpoint_digests(self):
+        with TemporaryDirectory() as tmp:
+            root = _write_dataset(Path(tmp))
+            # Cover multiple chunks, including a short final chunk and binary bytes.
+            (root / "corpus.jsonl").write_bytes(bytes(range(256)) * 4097 + b"\r\n")
+            hashes = [hashlib.sha256((root / name).read_bytes()).digest() for name in FILES]
+            expected_train = hashlib.sha256(b"".join(hashes[:3])).hexdigest()
+            expected_holdout = hashlib.sha256(b"".join(hashes)).hexdigest()
+
+            with patch.object(Path, "read_bytes", side_effect=AssertionError("whole-file read")):
+                self.assertEqual(fingerprint(root), expected_train)
+                self.assertEqual(holdout_fingerprint(root), expected_holdout)
+
     def test_test_fingerprint_changes_when_only_test_qrels_change(self):
         with TemporaryDirectory() as tmp:
             base = _write_dataset(Path(tmp) / "a", test_qrels="q2\td1\t1\n")
