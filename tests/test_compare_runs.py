@@ -73,6 +73,35 @@ class CompareTestRunsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate query id"):
                 compare_test_runs(valid, dup)
 
+    def test_rejects_out_of_range_selected_scores(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            valid = _write_test_json(root / "valid.json", [{"id": "q1", "selected": 0.5}])
+            high = _write_test_json(root / "high.json", [{"id": "q1", "selected": 2.0}])
+            low = _write_test_json(root / "low.json", [{"id": "q1", "selected": -1.0}])
+            with self.assertRaisesRegex(ValueError, r"high\.json: result row 1 .*outside \[0, 1\]"):
+                compare_test_runs(valid, high)
+            with self.assertRaisesRegex(ValueError, r"low\.json: result row 1 .*outside \[0, 1\]"):
+                compare_test_runs(low, valid)
+
+    def test_accepts_boundary_selected_scores(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            first = _write_test_json(
+                root / "a.json",
+                [{"id": "q1", "selected": 0}, {"id": "q2", "selected": 1.0}],
+            )
+            second = _write_test_json(
+                root / "b.json",
+                [{"id": "q1", "selected": 1}, {"id": "q2", "selected": 1.0}],
+            )
+            summary = compare_test_runs(first, second)
+            self.assertEqual(summary["queries"], 2)
+            self.assertEqual(summary["wins"], 1)
+            self.assertEqual(summary["losses"], 0)
+            self.assertEqual(summary["ties"], 1)
+            self.assertAlmostEqual(summary["delta"], 0.5, places=9)
+
     def test_cli_compare_outputs_json_summary(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

@@ -25,6 +25,10 @@ def _load_selected_scores(path: Path) -> dict[str, float]:
         score = row.get("selected")
         if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(score):
             raise ValueError(f"{path}: result row {index} has an invalid selected score")
+        if not 0.0 <= float(score) <= 1.0:
+            raise ValueError(
+                f"{path}: result row {index} selected nDCG score {score!r} is outside [0, 1]"
+            )
         scores[query_id] = float(score)
     return scores
 
