@@ -249,3 +249,9 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(index.search("hello world", scorer), ["a", "b"])
         with self.assertRaises(ValueError):
             compile_score(BASE[:-1] + ("invalid",))
+
+    def test_extreme_recipe_values_rejected_before_overflow(self):
+        for field in ("k1", "title", "rarity", "coverage"):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(ValueError, field):
+                    Recipe(**{field: 1e308})
