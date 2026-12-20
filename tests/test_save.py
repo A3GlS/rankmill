@@ -4,6 +4,7 @@ import stat
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from rankmill.experiment import save
 
@@ -66,6 +67,35 @@ class SaveTests(unittest.TestCase):
             os.chmod(existing, 0o640)
             save(existing, {"b": 2})
             self.assertEqual(stat.S_IMODE(existing.stat().st_mode), 0o640)
+
+    def test_does_not_touch_process_umask(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch(
+                "rankmill.experiment.os.umask",
+                side_effect=AssertionError("save must not change the process umask"),
+            ):
+                save(root / "new.json", {"a": 1})
+            self.assertEqual(
+                json.loads((root / "new.json").read_text(encoding="utf-8")),
+                {"a": 1},
+            )
+
+    @unittest.skipIf(os.name != "posix", "POSIX permission bits only")
+    def test_new_output_inherits_creation_permissions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with mock.patch(
+                "rankmill.experiment.os.chmod",
+                side_effect=AssertionError(
+                    "new outputs must keep the permissions the OS gave them"
+                ),
+            ):
+                save(root / "new.json", {"a": 1})
+            self.assertEqual(
+                json.loads((root / "new.json").read_text(encoding="utf-8")),
+                {"a": 1},
+            )
 
 
 if __name__ == "__main__":
