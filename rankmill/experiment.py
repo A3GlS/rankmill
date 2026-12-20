@@ -1,6 +1,8 @@
 import hashlib
 import json
 import math
+import os
+import tempfile
 from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
@@ -53,9 +55,18 @@ def evaluate(index, features, labels, recipe):
 
 
 def save(path, data):
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    temp.replace(path)
+    if path.is_symlink():
+        raise ValueError(f"{path}: refusing to save through a symlink")
+    fd, temp_name = tempfile.mkstemp(
+        dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
+    )
+    temp = Path(temp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(data, indent=2) + "\n")
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def engine_id():
