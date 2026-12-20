@@ -32,6 +32,13 @@ rankmill overnight scifact --hours 8
 
 For a quick run, use `rankmill overnight scifact --trials 64 --out runs/quick`. The timer starts after indexing and is checked between trials. The current trial and final evaluation can finish after the deadline. Search also stops when it exhausts the formula space. Keep the machine awake. The commands run in the foreground.
 
+While an overnight run is active, use `rankmill progress --out runs/night`
+from another terminal. It reads `progress.json` without opening the trial
+database. The snapshot includes the completed trial count, best trial,
+training nDCG@10 and training recall@10. It appears after the first committed
+trial and is updated as the run advances. A missing snapshot produces a
+clear error. An older compatible run writes a snapshot when resumed.
+
 Open **runs/night/report.html** to inspect the winning code, score history and individual query regressions. The report includes query text. **history.json** records every candidate and score. **test.json** contains held-out measurements. **night.sqlite** checkpoints each completed trial. Repeating the command resumes with another time budget and the same cumulative trial cap. Use a fresh folder to change seed, engine or training data.
 
 ### Resume an interrupted run

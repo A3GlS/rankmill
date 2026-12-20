@@ -174,6 +174,8 @@ def main():
         "--redact-queries", action="store_true",
         help="replace query text and IDs with opaque row numbers in report.html",
     )
+    progress = commands.add_parser("progress", help="read an overnight progress snapshot")
+    progress.add_argument("--out", type=Path, default=Path("runs/night"))
     for command, help_text in [
         ("tune", "optimize training nDCG@10"),
         ("test", "compare on held-out queries"),
@@ -223,6 +225,13 @@ def main():
                 low_memory=args.low_memory,
                 redact_queries=args.redact_queries,
             )
+        elif args.command == "progress":
+            snapshot = args.out / "progress.json"
+            try:
+                data = json.loads(snapshot.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                raise ValueError(f"no overnight progress snapshot at {snapshot}") from None
+            print(json.dumps(data, indent=2))
         elif args.command == "tune":
             from .tune_lock import tune_lock
 

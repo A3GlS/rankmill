@@ -8,3 +8,7 @@ Any further engine edit disables the bridge until compatibility is rechecked.
 LEGACY_DEFAULT_ENGINE = "8dc33bf3be9146f76bd850cffd3427090ae084bae68114f1bac95b45de94cb81"
 BOUNDED_CACHE_ENGINE = "95bac0fe9bd7124f60d43f05820fbd3e7771300ff6941d53dfe6ce16bf8baf68"
 TUNE_FALLBACK_ENGINE = "b2e0009a2fcfec778e42b20ab5fda3a1809294552b7ede522bf0c700beb436db"
+
+# Same overnight search before and after adding a read-only progress snapshot.
+PRE_PROGRESS_ENGINE = "f47e33e61244f9be07e18af90c2622feed54f22db34b96e35fd62569022fe8e2"
+PROGRESS_ENGINE = "a839019a501820b1fbd84824da8f95ef7495a6737aad9f14743c1939e545cd2f"
