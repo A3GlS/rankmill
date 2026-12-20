@@ -1,4 +1,6 @@
 import json
+import os
+import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -45,6 +47,25 @@ class SaveTests(unittest.TestCase):
                 path.name for path in root.iterdir() if path.name.endswith(".tmp")
             )
             self.assertEqual(leftovers, ["a.tmp"])
+
+    @unittest.skipIf(os.name != "posix", "POSIX permission bits only")
+    def test_keeps_normal_output_permissions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mask = os.umask(0)
+            os.umask(mask)
+
+            new_file = root / "new.json"
+            save(new_file, {"a": 1})
+            self.assertEqual(
+                stat.S_IMODE(new_file.stat().st_mode), 0o666 & ~mask
+            )
+
+            existing = root / "existing.json"
+            existing.write_text("{}\n", encoding="utf-8")
+            os.chmod(existing, 0o640)
+            save(existing, {"b": 2})
+            self.assertEqual(stat.S_IMODE(existing.stat().st_mode), 0o640)
 
 
 if __name__ == "__main__":

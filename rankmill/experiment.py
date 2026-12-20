@@ -2,6 +2,7 @@ import hashlib
 import json
 import math
 import os
+import stat
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
@@ -57,6 +58,12 @@ def evaluate(index, features, labels, recipe):
 def save(path, data):
     if path.is_symlink():
         raise ValueError(f"{path}: refusing to save through a symlink")
+    if path.exists():
+        mode = stat.S_IMODE(path.stat().st_mode)
+    else:
+        mask = os.umask(0)
+        os.umask(mask)
+        mode = 0o666 & ~mask
     fd, temp_name = tempfile.mkstemp(
         dir=path.parent, prefix=f".{path.name}.", suffix=".tmp"
     )
@@ -64,6 +71,7 @@ def save(path, data):
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             stream.write(json.dumps(data, indent=2) + "\n")
+        os.chmod(temp, mode)
         temp.replace(path)
     finally:
         temp.unlink(missing_ok=True)
