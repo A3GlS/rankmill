@@ -7,6 +7,7 @@ import unicodedata
 
 from .data import download, read_rows
 from .experiment import compare, tune
+from .formulas import CHOICES, compile_score
 from .ranking import Index, Recipe, tokens
 
 
@@ -50,6 +51,52 @@ def _positive_int(value: str) -> int:
     return number
 
 
+def _load_history_best(history_path: Path) -> dict:
+    """Read and validate the best genome in a history.json."""
+    try:
+        data = json.loads(history_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"invalid history file {history_path}: {error.msg} "
+            f"(line {error.lineno}, column {error.colno})"
+        ) from None
+    if not isinstance(data, dict):
+        raise ValueError(
+            f"invalid history file {history_path}: expected a JSON object, "
+            f"got {type(data).__name__}"
+        )
+    best = data.get("best")
+    if not isinstance(best, dict):
+        raise ValueError(
+            f"invalid history file {history_path}: expected a 'best' object, "
+            f"got {type(best).__name__}"
+        )
+
+    required = set(CHOICES)
+    supplied = set(best)
+    unknown = sorted(supplied - required)
+    missing = sorted(required - supplied)
+    problems = []
+    if unknown:
+        problems.append(f"unknown field(s): {', '.join(unknown)}")
+    if missing:
+        problems.append(f"missing required field(s): {', '.join(missing)}")
+    if problems:
+        raise ValueError(f"invalid history file {history_path}: {'; '.join(problems)}")
+
+    try:
+        Recipe(**{name: best[name] for name in ("k1", "b", "title", "rarity", "coverage")})
+        for name in ("frequency", "weight", "pool"):
+            if best[name] not in CHOICES[name]:
+                raise ValueError(
+                    f"recipe {name} must be one of {', '.join(CHOICES[name])}, "
+                    f"got {best[name]!r}"
+                )
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"invalid history file {history_path}: {error}") from None
+    return best
+
+
 def _load_search_results(
     folder: Path, out: Path, query: str, limit: int = 10
 ) -> tuple[dict, list[str]]:
@@ -59,9 +106,7 @@ def _load_search_results(
         if recipe_path.exists():
             raise ValueError(f"{out} contains both history.json and recipe.json. "
                              "Use --out to select a directory with only the intended result.")
-        from .formulas import CHOICES, compile_score
-
-        best = json.loads(history_path.read_text(encoding="utf-8"))["best"]
+        best = _load_history_best(history_path)
         recipe = compile_score(tuple(best[field] for field in CHOICES))
     elif recipe_path.exists():
         try:
