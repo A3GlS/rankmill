@@ -13,6 +13,8 @@ from time import monotonic
 from ._night_compat import (
     BOUNDED_CACHE_ENGINE,
     LEGACY_DEFAULT_ENGINE,
+    PRE_PROGRESS_ENGINE,
+    PROGRESS_ENGINE,
     TUNE_FALLBACK_ENGINE,
 )
 from .data import fingerprint, judgments, read_rows
@@ -75,7 +77,11 @@ def checkpoint(db, folder, seed, *, low_memory=False):
             saved == {**meta, "engine": BOUNDED_CACHE_ENGINE}
             or (not low_memory and saved == {**meta, "engine": LEGACY_DEFAULT_ENGINE})
         )
-        if saved != meta and not compatible:
+        same_search = (
+            meta["engine"] == PROGRESS_ENGINE
+            and saved == {**meta, "engine": PRE_PROGRESS_ENGINE}
+        )
+        if saved != meta and not compatible and not same_search:
             raise ValueError(
                 "dataset, engine or seed changed, or feature cache mode differs; "
                 "use a fresh output directory"
@@ -97,7 +103,7 @@ def genome(row):
     return tuple(row["recipe"][key] for key in CHOICES)
 
 
-def evolve(folder, db, run, hours, limit, *, low_memory=False):
+def evolve(folder, db, run, hours, limit, *, low_memory=False, on_progress=None):
     docs = read_rows(folder / "corpus.jsonl")
     queries = read_rows(folder / "queries.jsonl")
     labels = judgments(folder / "qrels/train.tsv", docs, queries)
@@ -107,6 +113,8 @@ def evolve(folder, db, run, hours, limit, *, low_memory=False):
     rows = run["trials"]
     seen = {genome(row) for row in rows}
     leader = max(rows, key=lambda row: row["ndcg"], default=None)
+    if on_progress is not None and leader is not None:
+        on_progress(len(rows), leader)
     fallback = remaining(seen)
     end = monotonic() + hours * 3600
     while (limit is None or len(rows) < limit) and (not rows or monotonic() < end):
@@ -136,6 +144,8 @@ def evolve(folder, db, run, hours, limit, *, low_memory=False):
         seen.add(candidate)
         if keep:
             leader = row
+        if on_progress is not None:
+            on_progress(len(rows), leader)
         print(
             f"{len(rows):5} {'keep' if keep else 'skip'}  nDCG {ndcg:.5f}  recall {recall:.5f}  {candidate}",
             flush=True,
@@ -156,10 +166,21 @@ def overnight(folder, out, hours, limit, seed, *, low_memory=False, redact_queri
     out.mkdir(exist_ok=True, parents=True)
     if (out / "run.json").exists():
         raise ValueError("use a separate output directory for overnight")
+    def publish_progress(completed, best):
+        save(out / "progress.json", {
+            "completed_trials": completed,
+            "best_trial": best["trial"],
+            "training_ndcg_at_10": best["ndcg"],
+            "training_recall_at_10": best["recall"],
+        })
+
     try:
         with closing(sqlite3.connect(out / "night.sqlite", timeout=0)) as db:
             run = checkpoint(db, folder, seed, low_memory=low_memory)
-            leader = evolve(folder, db, run, hours, limit, low_memory=low_memory)
+            leader = evolve(
+                folder, db, run, hours, limit, low_memory=low_memory,
+                on_progress=publish_progress,
+            )
             run["best"] = leader["recipe"]
             run["source"] = source(genome(leader))
             save(out / "history.json", run)
