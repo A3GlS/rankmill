@@ -82,6 +82,12 @@ rankmill test scifact
 rankmill search scifact "statistical inference"
 ```
 
+Only one `rankmill tune` command can write to an output directory at a time.
+This applies to both the default and `--min-baseline-recall` modes. Use separate
+output directories for parallel runs. The hidden `.tune-lock.sqlite` file can
+remain after a run exits. The operating system releases its lock, including
+after an interrupted process, so a later tune can resume without removing it.
+
 Open **runs/default/report.html** to filter improvements and regressions. The first command after installation downloads [SciFact from BEIR](https://github.com/beir-cellar/beir). The remaining steps run locally. The report includes query text, so review it before sharing. Pass `--redact-queries` to `rankmill test` or `rankmill overnight` to replace query text and IDs with opaque row numbers (`Query #1`, `Query #2`, ...) in **report.html** while keeping filters and scores usable. The redacted HTML also omits scorer settings and source code. Note that `--redact-queries` covers **report.html** only; **test.json** still records query IDs and **queries.jsonl** remains unchanged.
 
 ## What happened on SciFact?

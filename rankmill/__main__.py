@@ -195,12 +195,16 @@ def main():
                 redact_queries=args.redact_queries,
             )
         elif args.command == "tune":
-            if args.min_baseline_recall:
-                from .recall_tune import tune_recall
+            from .tune_lock import tune_lock
 
-                tune_recall(args.data, args.out, args.trials, args.seed)
-            else:
-                tune(args.data, args.out, args.trials, args.seed)
+            # Keep the scoring modules byte-identical so old runs can resume.
+            with tune_lock(args.out):
+                if args.min_baseline_recall:
+                    from .recall_tune import tune_recall
+
+                    tune_recall(args.data, args.out, args.trials, args.seed)
+                else:
+                    tune(args.data, args.out, args.trials, args.seed)
         elif args.command == "test":
             from .recall_tune import compare_recall_if_used
 
