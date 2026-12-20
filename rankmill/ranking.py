@@ -39,6 +39,9 @@ class Recipe:
                 raise ValueError(f"recipe {name} must be finite, got {value!r}")
             if not in_range(number):
                 raise ValueError(f"recipe {name} {message}, got {value!r}")
+            # Keep the stored recipe JSON-serializable and numpy-free, whichever
+            # numeric type the caller used (Decimal, numpy integer, ...).
+            object.__setattr__(self, name, number)
 
 
 def tokens(text):

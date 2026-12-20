@@ -1,4 +1,9 @@
+import json
 import unittest
+from dataclasses import asdict
+from decimal import Decimal
+
+import numpy as np
 
 from rankmill import Index, Recipe
 
@@ -46,6 +51,22 @@ class InputValidationTests(unittest.TestCase):
         self.assertEqual(index.search("red", Recipe(title=3), k=1), ["b"])
         self.assertEqual(index.search("blue"), [])
         self.assertEqual(Index({}).search("cat"), [])
+
+    def test_recipe_normalizes_decimal_and_numpy_numbers(self):
+        recipe = Recipe(
+            k1=Decimal("1.2"),
+            b=np.int64(1),
+            title=np.float32(2.0),
+            rarity=Decimal("3.5"),
+            coverage=np.float64(0.5),
+        )
+        for name in ("k1", "b", "title", "rarity", "coverage"):
+            self.assertIs(type(getattr(recipe, name)), float)
+        self.assertEqual(json.loads(json.dumps(asdict(recipe)))["k1"], 1.2)
+
+        index = Index({"a": {"text": "cat"}})
+        plain = Recipe(k1=1.2, b=1, title=2.0, rarity=3.5, coverage=0.5)
+        self.assertEqual(index.search("cat", recipe), index.search("cat", plain))
 
 
 if __name__ == "__main__":
