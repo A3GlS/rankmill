@@ -262,6 +262,21 @@ class JudgmentsTests(unittest.TestCase):
                 self.assertIn(f"{path}:5", message)
                 self.assertIn("conflicting", message)
 
+    def test_huge_score_is_refused_with_file_line_and_maximum(self):
+        path = self._write_qrels(
+            ["query-id\tcorpus-id\tscore", f"q1\td1\t{'9' * 400}"]
+        )
+        with self.assertRaises(ValueError) as caught:
+            judgments(path, self.docs, self.queries)
+        message = str(caught.exception)
+        self.assertIn(f"{path}:2", message)
+        self.assertIn("maximum supported grade", message)
+
+    def test_metrics_refuses_a_huge_direct_grade_without_overflow(self):
+        with self.assertRaises(ValueError) as caught:
+            metrics(["d1"], {"d1": 10 ** 400})
+        self.assertIn("finite, nonnegative grade", str(caught.exception))
+
     def test_identical_duplicates_do_not_change_labels_or_scores(self):
         clean_path = self._write_qrels(
             ["query-id\tcorpus-id\tscore", "q1\td1\t2", "q1\td2\t0", "q2\td1\t0"]
