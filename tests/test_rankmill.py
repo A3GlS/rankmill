@@ -144,6 +144,29 @@ class ExperimentTests(unittest.TestCase):
         self.header = "query-id\tcorpus-id\tscore\n"
         (self.root / "qrels/train.tsv").write_text(self.header + "0\t0\t1\n")
 
+    def test_resume_reports_exhausted_trial_cap(self):
+        from rankmill.recall_tune import tune_recall
+
+        for runner in (tune, tune_recall):
+            out = self.root / runner.__name__
+            runner(self.root, out, 2, 42)
+            state = out / "run.json"
+            saved = state.read_bytes()
+            for cap in (2, 1):
+                with self.subTest(runner=runner.__name__, cap=cap):
+                    log = io.StringIO()
+                    with contextlib.redirect_stdout(log):
+                        runner(self.root, out, cap, 42)
+                    self.assertIn("2 trials already completed", log.getvalue())
+                    self.assertIn(f"--trials {cap}", log.getvalue())
+                    self.assertIn("above 2", log.getvalue())
+                    self.assertEqual(state.read_bytes(), saved)
+            log = io.StringIO()
+            with contextlib.redirect_stdout(log):
+                runner(self.root, out, 3, 42)
+            self.assertNotIn("already completed", log.getvalue())
+            self.assertEqual(len(json.loads(state.read_text())["trials"]), 3)
+
     def test_resume_without_test_labels(self):
         tune(self.root, self.run, 2, 42)
         tune(self.root, self.run, 6, 42)

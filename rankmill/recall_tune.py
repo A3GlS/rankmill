@@ -8,7 +8,7 @@ from statistics import fmean
 from time import monotonic
 
 from .data import fingerprint, judgments, read_rows
-from .experiment import compare_run, engine_id, evaluate, save
+from .experiment import compare_run, engine_id, evaluate, save, trial_cap_reached
 from .ranking import Index, Recipe
 from .strategy import propose
 
@@ -40,6 +40,9 @@ def tune_recall(folder, out, trials, seed):
     if run["seed"] != seed:
         raise ValueError("seed changed; use another output directory")
     out.mkdir(parents=True, exist_ok=True)
+    if trial_cap_reached(run, trials):
+        save(out / "recipe.json", run["best"])
+        return
     rows = run["trials"]
     floor = rows[0]["recall"] if rows else None
     history = {Recipe(**row["recipe"]): row["ndcg"] if row["recall"] >= floor else float("-inf")
