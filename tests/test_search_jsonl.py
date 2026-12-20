@@ -200,6 +200,25 @@ class SearchJsonlTests(unittest.TestCase):
             "query has no searchable terms (searched 3 documents).",
         )
 
+    def test_search_rejects_malformed_history(self):
+        (self.out / "recipe.json").unlink()
+        best = dict(zip(CHOICES, BASE))
+        missing = {key: value for key, value in best.items() if key != "b"}
+        cases = [
+            ("[]", "expected a JSON object"),
+            ("{}", "expected a 'best' object"),
+            ('{"best": []}', "expected a 'best' object"),
+            (json.dumps({"best": {**best, "k1": "raw"}}), "k1"),
+            (json.dumps({"best": missing}), "missing required field(s): b"),
+            ("{", "invalid history file"),
+        ]
+        for raw, expected in cases:
+            with self.subTest(raw=raw):
+                (self.out / "history.json").write_text(raw, encoding="utf-8")
+                error = self._search_error(self.out)
+                self.assertIn("history.json", error)
+                self.assertIn(expected, error)
+
     def test_jsonl_works_with_overnight_tiny_offline_example(self):
         repo_root = Path(__file__).resolve().parents[1]
         tiny = repo_root / "examples" / "tiny-offline"
