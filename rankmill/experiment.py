@@ -1,6 +1,9 @@
 import hashlib
 import json
 import math
+import os
+import secrets
+import stat
 from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
@@ -56,10 +59,34 @@ def evaluate(index, features, labels, recipe):
     }
 
 
+def _open_temp(directory, name):
+    """Open a unique temp file with the permissions a new output gets.
+
+    Creating with 0o666 lets the OS apply the process umask and the
+    directory's default ACL, without changing the process-wide umask.
+    """
+    for _ in range(100):
+        temp = directory / f".{name}.{secrets.token_hex(8)}.tmp"
+        try:
+            return os.open(temp, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o666), temp
+        except FileExistsError:
+            continue
+    raise FileExistsError(f"{directory}: could not create a temporary file for {name}")
+
+
 def save(path, data):
-    temp = path.with_suffix(".tmp")
-    temp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    temp.replace(path)
+    if path.is_symlink():
+        raise ValueError(f"{path}: refusing to save through a symlink")
+    mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else None
+    fd, temp = _open_temp(path.parent, path.name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            if mode is not None:
+                os.chmod(temp, mode)
+            stream.write(json.dumps(data, indent=2) + "\n")
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def engine_id():
