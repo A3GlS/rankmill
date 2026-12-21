@@ -71,6 +71,8 @@ print(Index(docs).search("restore backups", score))
 
 [The formula generator](rankmill/formulas.py) combines four term-frequency transforms, three rarity functions and three pooling rules with numerical parameters. It mutates the training leader and periodically samples a fresh combination. The compiler uses a fixed set of operations. Search writes new scorers in the run directory and leaves the installed source intact.
 
+The `presence` transform counts a matching term once per document, even if the term appears only in the title. The title weight has no effect on this transform. For a single query term, a title-only match and repeated matches in the body give the same score.
+
 ### SciFact, 64 trials, seed 42
 
 Trial 37 used fourfold title weight, length normalization 0.5 and a combination of sum and Euclidean norm. Across 300 held-out queries nDCG@10 changed from 0.6617 to 0.6682. Recall@10 moved from 0.7909 to 0.7897. There were 27 gains, 31 losses and 242 ties. The 95% paired bootstrap interval for the nDCG difference spans zero (−0.0075 to +0.0210). Treat the gain as uncertain.
