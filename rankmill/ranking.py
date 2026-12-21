@@ -123,7 +123,14 @@ class Index:
         if features is None:
             return []
         if callable(recipe):
-            scores = recipe(features, len(self.ids))
+            scores = np.asarray(recipe(features, len(self.ids)))
+            if scores.shape != (len(self.ids),):
+                raise ValueError(
+                    f"scorer must return one score per document: "
+                    f"expected shape {(len(self.ids),)}, got {scores.shape}"
+                )
+            if scores.dtype.kind not in "iuf" or not np.isfinite(scores).all():
+                raise ValueError("scorer must return finite real scores")
         else:
             ids, body, title, idf, length, count = features
             tf = body + recipe.title * title

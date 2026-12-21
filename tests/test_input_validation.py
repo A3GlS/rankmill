@@ -5,6 +5,8 @@ from decimal import Decimal
 
 import numpy as np
 
+import numpy as np
+
 from rankmill import Index, Recipe
 
 
@@ -44,6 +46,20 @@ class InputValidationTests(unittest.TestCase):
                 with self.assertRaises((ValueError, TypeError)) as caught:
                     index.prepare(bad)
                 self.assertIn("query", str(caught.exception))
+
+    def test_callable_scorer_requires_one_finite_score_per_document(self):
+        index = Index({key: {"text": "cat"} for key in ("a", "b", "c")})
+        for scores in (
+            [1], [1, 2, 3, 4], [[1, 2, 3]],
+            [np.nan, 1, 2], [1, np.inf, 2], [1, 2, -np.inf],
+            ["high", "low", "low"],
+        ):
+            with self.subTest(scores=scores):
+                with self.assertRaisesRegex(ValueError, "scorer"):
+                    index.search("cat", lambda features, n: np.array(scores))
+
+        self.assertEqual(index.search("cat", lambda features, n: np.array([2, 2, 3])),
+                         ["c", "a", "b"])
 
     def test_valid_documents_missing_title_and_empty_index_still_work(self):
         index = Index({"a": {"text": "red"}, "b": {"title": "red", "text": ""}})
