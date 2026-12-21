@@ -13,4 +13,4 @@ TUNE_FALLBACK_ENGINE = "b2e0009a2fcfec778e42b20ab5fda3a1809294552b7ede522bf0c700
 # The recipe-bound and relevance-grade validation fixes since then reject invalid
 # input but leave the scoring, search and trial sequence of valid runs unchanged.
 PRE_PROGRESS_ENGINE = "f47e33e61244f9be07e18af90c2622feed54f22db34b96e35fd62569022fe8e2"
-PROGRESS_ENGINE = "2ef503f8e8017a993d501a9f202bbafb6d063fb0ef7f22723aa3d581dfd2e1be"
+PROGRESS_ENGINE = "7e38cafdc5b77b83e4460b52fc7e6f2ff4659b8e1bd42e39dbbd60410e2e0899"
