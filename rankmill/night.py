@@ -56,6 +56,22 @@ class BoundedQueryFeatures:
         return sum(array.nbytes for array in prepared[:-1]) if prepared else 0
 
 
+def _checkpoint_file(db):
+    for _, name, filename in db.execute("PRAGMA database_list"):
+        if name == "main" and filename:
+            return filename
+    return "night.sqlite"
+
+
+def _checkpoint_json(text, where):
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"corrupted checkpoint {where}: invalid JSON ({error.msg})"
+        ) from None
+
+
 def checkpoint(db, folder, seed, *, low_memory=False):
     digest = hashlib.sha256(engine_id().encode())
     for name in ("night.py", "formulas.py", "data.py"):
@@ -70,8 +86,13 @@ def checkpoint(db, folder, seed, *, low_memory=False):
         "CREATE TABLE IF NOT EXISTS trials (trial INTEGER PRIMARY KEY, result TEXT)"
     )
     existing = db.execute("SELECT metadata FROM settings").fetchone()
+    path = _checkpoint_file(db)
     if existing:
-        saved = json.loads(existing[0])
+        saved = _checkpoint_json(existing[0], f"{path}: metadata")
+        if not isinstance(saved, dict):
+            raise ValueError(
+                f"corrupted checkpoint {path}: metadata is not a JSON object"
+            )
         # Overnight proposes formulas, not the recipes changed by tune's fallback.
         compatible = meta["engine"] == TUNE_FALLBACK_ENGINE and (
             saved == {**meta, "engine": BOUNDED_CACHE_ENGINE}
@@ -92,10 +113,35 @@ def checkpoint(db, folder, seed, *, low_memory=False):
     else:
         db.execute("INSERT INTO settings VALUES (?)", (json.dumps(meta),))
     db.commit()
-    rows = [
-        json.loads(row[0])
-        for row in db.execute("SELECT result FROM trials ORDER BY trial")
-    ]
+    rows = []
+    for trial, result in db.execute(
+        "SELECT trial, result FROM trials ORDER BY trial"
+    ):
+        where = f"{path}: trial {trial}"
+        row = _checkpoint_json(result, where)
+        if not isinstance(row, dict):
+            raise ValueError(f"corrupted checkpoint {where}: result is not a JSON object")
+        recipe = row.get("recipe")
+        if not isinstance(recipe, dict):
+            raise ValueError(
+                f"corrupted checkpoint {where}: recipe is missing or not a JSON object"
+            )
+        missing = [key for key in CHOICES if key not in recipe]
+        if missing:
+            raise ValueError(
+                f"corrupted checkpoint {where}: genome is missing "
+                f"field(s) {', '.join(missing)}"
+            )
+        ndcg = row.get("ndcg")
+        if (
+            isinstance(ndcg, bool)
+            or not isinstance(ndcg, (int, float))
+            or not math.isfinite(ndcg)
+        ):
+            raise ValueError(
+                f"corrupted checkpoint {where}: ndcg is missing or not a finite number"
+            )
+        rows.append(row)
     return {**meta, "trials": rows}
 
 
