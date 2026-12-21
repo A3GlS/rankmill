@@ -12,6 +12,9 @@ from zipfile import ZipFile
 URL = "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets/scifact.zip"
 SHA256 = "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165"
 FILES = ("corpus.jsonl", "queries.jsonl", "qrels/train.tsv", "qrels/test.tsv")
+# Relevance grades are small in every public qrels (TREC uses 0-3); anything
+# larger is a malformed row that would overflow nDCG's gain arithmetic later.
+MAX_GRADE = 1_000_000
 
 
 def download(folder: Path):
@@ -124,6 +127,11 @@ def judgments_with_ids(path, docs, queries):
                     f"{path}:{line} score must be a whole number, "
                     f"got {row['score']!r}"
                 ) from None
+            if grade > MAX_GRADE:
+                raise ValueError(
+                    f"{path}:{line} score {grade} exceeds the maximum "
+                    f"supported grade {MAX_GRADE}"
+                )
             if q not in queries or d not in docs or grade < 0:
                 raise ValueError(
                     f"{path}:{line} invalid judgment {q}, {d} "

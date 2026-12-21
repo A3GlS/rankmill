@@ -24,7 +24,11 @@ def metrics(ranked, labels):
     evaluation. Relevance grades must be finite and nonnegative.
     """
     for doc_id, grade in labels.items():
-        if not math.isfinite(grade) or grade < 0:
+        try:
+            finite = math.isfinite(grade)
+        except OverflowError:
+            finite = False
+        if not finite or grade < 0:
             raise ValueError(
                 f"invalid relevance grade for document {doc_id!r}: {grade!r}; "
                 "expected a finite, nonnegative grade"
