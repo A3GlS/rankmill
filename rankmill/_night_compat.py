@@ -10,5 +10,7 @@ BOUNDED_CACHE_ENGINE = "95bac0fe9bd7124f60d43f05820fbd3e7771300ff6941d53dfe6ce16
 TUNE_FALLBACK_ENGINE = "b2e0009a2fcfec778e42b20ab5fda3a1809294552b7ede522bf0c700beb436db"
 
 # Same overnight search before and after adding a read-only progress snapshot.
+# The recipe-bound and relevance-grade validation fixes since then reject invalid
+# input but leave the scoring, search and trial sequence of valid runs unchanged.
 PRE_PROGRESS_ENGINE = "f47e33e61244f9be07e18af90c2622feed54f22db34b96e35fd62569022fe8e2"
-PROGRESS_ENGINE = "a839019a501820b1fbd84824da8f95ef7495a6737aad9f14743c1939e545cd2f"
+PROGRESS_ENGINE = "2ef503f8e8017a993d501a9f202bbafb6d063fb0ef7f22723aa3d581dfd2e1be"
