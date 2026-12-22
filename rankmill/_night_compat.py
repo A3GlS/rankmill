@@ -11,7 +11,7 @@ TUNE_FALLBACK_ENGINE = "b2e0009a2fcfec778e42b20ab5fda3a1809294552b7ede522bf0c700
 
 # Same overnight search before and after adding a read-only progress snapshot.
 # The recipe-bound, relevance-grade, symlink-save, checkpoint-schema, and
-# callable-scorer validation fixes since then reject invalid input but leave
+# callable-scorer, and invalid-ranking error-message validation fixes since then reject invalid input but leave
 # the scoring, search and trial sequence of valid runs unchanged.
-PRE_PROGRESS_ENGINE = "f47e33e61244f9be07e18af90c2622feed54f22db34b96e35fd62569022fe8e2"
-PROGRESS_ENGINE = "a2f5280e23bdf100d9916f14e4f8144369df315d4907a37756b7c7db56b8a333"
+PRE_PROGRESS_ENGINE = "f53b3e840646d2792a17ddffa773f9f3d6c3a7b3e8ac653280144fbda3fea32f"
+PROGRESS_ENGINE = "f53b3e840646d2792a17ddffa773f9f3d6c3a7b3e8ac653280144fbda3fea32f"
