@@ -272,6 +272,19 @@ class JudgmentsTests(unittest.TestCase):
         self.assertIn(f"{path}:2", message)
         self.assertIn("maximum supported grade", message)
 
+    def test_metrics_names_the_document_and_nonnumeric_grade(self):
+        for grade in (None, "bad", [1]):
+            with self.subTest(grade=grade), self.assertRaises(ValueError) as caught:
+                metrics(["d1"], {"d1": grade})
+            self.assertIn("d1", str(caught.exception))
+            self.assertIn(repr(grade), str(caught.exception))
+
+    def test_metrics_names_the_rank_and_unhashable_id(self):
+        with self.assertRaises(ValueError) as caught:
+            metrics(["d1", ["d2"]], {"d1": 1})
+        self.assertIn("rank 2", str(caught.exception))
+        self.assertIn("['d2']", str(caught.exception))
+
     def test_metrics_refuses_a_huge_direct_grade_without_overflow(self):
         with self.assertRaises(ValueError) as caught:
             metrics(["d1"], {"d1": 10 ** 400})

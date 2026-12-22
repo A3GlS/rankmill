@@ -29,7 +29,7 @@ def metrics(ranked, labels):
     for doc_id, grade in labels.items():
         try:
             finite = math.isfinite(grade)
-        except OverflowError:
+        except (OverflowError, TypeError):
             finite = False
         if not finite or grade < 0:
             raise ValueError(
@@ -39,8 +39,14 @@ def metrics(ranked, labels):
 
     seen = set()
     gains = []
-    for doc_id in ranked[:10]:
-        gains.append(0 if doc_id in seen else labels.get(doc_id, 0))
+    for rank, doc_id in enumerate(ranked[:10], start=1):
+        try:
+            gain = 0 if doc_id in seen else labels.get(doc_id, 0)
+        except TypeError as exc:
+            raise ValueError(
+                f"invalid document ID at rank {rank}: {doc_id!r}; expected a hashable ID"
+            ) from exc
+        gains.append(gain)
         seen.add(doc_id)
     ideal = sorted(labels.values(), reverse=True)[:10]
 
